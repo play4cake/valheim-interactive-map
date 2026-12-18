@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Valheim world map</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1d1f);--ink:light-dark(#13201f,#e6eee9);--mute:light-dark(#4d5b59,#a9bab5);--line:light-dark(#d5ddd9,#27393b);--card:light-dark(#f2f5f3,#142829);--red:#c62f22}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-weight:800;font-size:clamp(28px,4.2vw,46px);line-height:1.05;margin:0 0 8px}
+h2{font-weight:800;font-size:24px;line-height:1.15;margin:0 0 12px}
+p{margin:0 0 10px;max-width:72ch}
+.sub{color:var(--mute)}
+.top{padding-bottom:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.mapbox{position:relative;border-radius:14px;overflow:hidden;background:#ddd2b6;height:min(72vh,780px);min-height:360px}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom button{width:44px;padding:0;justify-content:center;font-size:22px;font-weight:800;background:rgba(244,236,214,.92);color:#13201f;border-color:#b9ab86}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+button,label.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button:hover,label.btn:hover{border-color:var(--ink)}
+button:focus-visible,label.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.btn input{position:absolute;width:1px;height:1px;opacity:0}
+#read{min-height:26px;color:var(--mute)}
+#read b{color:var(--ink)}
+#read button{min-height:32px;padding:2px 10px;font-size:15px;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(20px,3vw,40px)}
+.big{font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1;color:var(--red);margin:6px 0 4px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;padding:10px 12px}
+.row .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--mute)}
+.row.near .bar i{background:var(--red)}
+.row small{color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:15px}
+.chip.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button{min-height:36px;padding:4px 12px;font-size:15px;border-radius:999px}
+.bio{white-space:nowrap}.bio i{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 4px 0 2px;vertical-align:0}
+.notes p{color:var(--mute);font-size:16px}
+footer{color:var(--mute);font-size:15px}
+footer a{color:inherit}
+.err{color:var(--red);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<div>
+<h1 id="title">Valheim world map</h1>
+<p class="sub" id="sub">&nbsp;</p>
+</div>
+<div class="tools">
+<button id="lang" type="button">RU</button>
+<label class="btn"><span id="openTxt">Open data.json</span><input id="file" type="file" accept=".json,application/json"></label>
+</div>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="mapbox"><canvas id="map" role="img"></canvas>
+<div class="zoom"><button id="zin" type="button">+</button><button id="zout" type="button">−</button></div></div>
+<div class="ctl" role="group" id="ctl">
+<button id="v-world" type="button" aria-pressed="true"></button>
+<button id="v-start" type="button" aria-pressed="false"></button>
+<button id="v-queen" type="button" aria-pressed="false"></button>
+</div>
+<div id="read" aria-live="polite"></div>
+</div></section>
+
+<section class="band"><div class="wrap grid">
+<div>
+<h2 id="qH"></h2>
+<p class="sub" id="anchorLbl"></p>
+<div class="chips" id="anchors"></div>
+<div class="big" id="qBig"></div>
+<p class="sub" id="qSub"></p>
+<p class="sub" id="qTip"></p>
+</div>
+<div>
+<h2 id="qListH"></h2>
+<div class="rows" id="qrows"></div>
+<p class="sub" style="margin-top:10px" id="qRowsNote"></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap grid notes">
+<div>
+<h2 id="bossH"></h2>
+<div class="chips" id="boss"></div>
+<h2 id="keysH" style="font-size:19px"></h2>
+<div class="chips" id="keys"></div>
+<p id="keysNote"></p>
+</div>
+<div>
+<h2 id="readH"></h2>
+<p id="read1"></p>
+<p id="read2"></p>
+<p id="read3"></p>
+<p id="read4"></p>
+</div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+
+<script>
+'use strict';
+{
+const $ = id => document.getElementById(id);
+const cv = $('map'), ctx = cv.getContext('2d'), box = cv.parentElement;
+
+// ---------- texts ----------
+const TX = {
+  en: {
+    title: 'Valheim world map', open: 'Open data.json', other: 'RU',
+    sub: (w, d, n, p) => (w ? w + ' · ' : '') + 'day ' + d + ' · ' + n + ' locations · ' + p + ' of the world explored',
+    loadErr: 'Could not load the map data (data.json).', badFile: 'This file is not map data from vh-export.py.',
+    vWorld: 'Whole world', vStart: 'Start', vQueen: 'To the Queen', zin: 'Zoom in', zout: 'Zoom out',
+    mapAria: 'Map of the world with boss altars, Queen entrances, Smouldering Tombs and explored zones',
+    hint: 'Drag the map, zoom with the wheel or two fingers. Tap a place to see its coordinates and the distance.',
+    from: 'from', here: 'Measure from here', point: 'Chosen point',
+    qH: 'Where is the Queen', anchorLbl: 'Measure from:', qListH: 'All entrances to the Queen',
+    qBigSub: (a, x, z) => 'Nearest entrance from ' + a + ': x ' + x + ', z ' + z + '.',
+    qNone: 'There are no Queen entrances in this world file.',
+    qTip: 'Tip: the vegvisir inside an Infested Mine marks the Queen on your in-game map.',
+    seen: 'players were nearby', notSeen: 'nobody was here',
+    rowsNote: 'The bar is the distance from the chosen point. Tap a row to show the entrance on the map.',
+    bossH: 'Bosses', defeated: 'defeated', notYet: 'not yet', keysH: 'Other world keys',
+    keysNote: 'Shown as they are written in the save.', noKeys: 'none',
+    readH: 'How to read the map',
+    read1: 'North is up. x grows to the east and z to the north, in metres. 0 is the centre of the world, the start is next to it.',
+    read2: 'Light areas are zones where a player has been, dark areas are not explored. Dots are places of the world, the colour is the biome: ',
+    read3: 'Bright dots and markers: players were near them, so the game has already built them.',
+    read4: 'The game does not show coordinates. Type pos in the console (F5) to see yours. The console is turned on with the -console launch option.',
+    foot: 'The page reads only data.json and sends nothing anywhere. Made with ',
+    km: 'km', m: 'm', north: 'N ↑',
+    dirs: ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'],
+    biomes: {meadows: 'Meadows', forest: 'Black Forest', swamp: 'Swamp', mountain: 'Mountains', plains: 'Plains', mist: 'Mistlands', ashlands: 'Ashlands', north: 'Deep North', other: 'other'},
+    names: {StartTemple: 'Start', Mistlands_DvergrBossEntrance1: 'The Queen', Hildir_crypt: 'Smouldering Tomb',
+      Eikthyrnir: 'Eikthyr', GDKing: 'The Elder', Bonemass: 'Bonemass', Dragonqueen: 'Moder', GoblinKing: 'Yagluth', FaderLocation: 'Fader',
+      Vendor_BlackForest: 'Haldor, trader', Hildir_camp: 'Hildir', BogWitch_Camp: 'Bog Witch', Hildir_cave: 'Howling Cavern',
+      Hildir_plainsfortress: 'Sealed Tower', Mistlands_DvergrTownEntrance1: 'Infested Mine', Mistlands_DvergrTownEntrance2: 'Infested Mine'},
+    bosses: ['Eikthyr', 'The Elder', 'Bonemass', 'Moder', 'Yagluth', 'The Queen', 'Fader'],
+    visited: 'players were near', num: 'en'
+  },
+  ru: {
+    title: 'Карта мира Valheim', open: 'Открыть data.json', other: 'EN',
+    sub: (w, d, n, p) => (w ? w + ' · ' : '') + 'день ' + d + ' · мест: ' + n + ' · разведано ' + p + ' мира',
+    loadErr: 'Не удалось загрузить данные карты (data.json).', badFile: 'Это не данные карты из vh-export.py.',
+    vWorld: 'Весь мир', vStart: 'Старт', vQueen: 'К Королеве', zin: 'Приблизить', zout: 'Отдалить',
+    mapAria: 'Карта мира с алтарями боссов, входами к Королеве, тлеющими гробницами и разведанными зонами',
+    hint: 'Тяните карту, колёсико или два пальца — приближение. Нажмите на место — покажу координаты и расстояние.',
+    from: 'от', here: 'Считать отсюда', point: 'Выбранная точка',
+    qH: 'Где Королева', anchorLbl: 'Считать от:', qListH: 'Все входы к Королеве',
+    qBigSub: (a, x, z) => 'Ближайший вход от точки «' + a + '»: x ' + x + ', z ' + z + '.',
+    qNone: 'В этом файле мира нет входов к Королеве.',
+    qTip: 'Подсказка: вегвизир в заражённом руднике отмечает Королеву на игровой карте.',
+    seen: 'рядом уже были', notSeen: 'никто не был',
+    rowsNote: 'Полоса — расстояние от выбранной точки. Нажмите на строку, чтобы показать вход на карте.',
+    bossH: 'Боссы', defeated: 'убит', notYet: 'ещё нет', keysH: 'Другие ключи мира',
+    keysNote: 'Как записаны в сохранении.', noKeys: 'нет',
+    readH: 'Как читать карту',
+    read1: 'Север сверху. x растёт на восток, z — на север, в метрах. Ноль — центр мира, старт рядом с ним.',
+    read2: 'Светлое — зоны, где кто-то из игроков уже был, затемнённое — неразведанное. Точки — места мира, цвет — биом: ',
+    read3: 'Яркие точки и отметки — рядом уже были игроки, игра их уже построила.',
+    read4: 'Координат в игре не видно. Свою позицию показывает консоль (F5) командой pos, консоль включается параметром запуска -console.',
+    foot: 'Страница читает только data.json и ничего никуда не отправляет. Сделано в ',
+    km: 'км', m: 'м', north: 'С ↑',
+    dirs: ['С', 'ССВ', 'СВ', 'ВСВ', 'В', 'ВЮВ', 'ЮВ', 'ЮЮВ', 'Ю', 'ЮЮЗ', 'ЮЗ', 'ЗЮЗ', 'З', 'ЗСЗ', 'СЗ', 'ССЗ'],
+    biomes: {meadows: 'луга', forest: 'Чёрный лес', swamp: 'болото', mountain: 'горы', plains: 'равнины', mist: 'Туманные земли', ashlands: 'Пепельные земли', north: 'Глубокий Север', other: 'прочее'},
+    names: {StartTemple: 'Старт', Mistlands_DvergrBossEntrance1: 'Королева', Hildir_crypt: 'Тлеющая гробница',
+      Eikthyrnir: 'Эйктюр', GDKing: 'Древний', Bonemass: 'Масса костей', Dragonqueen: 'Модер', GoblinKing: 'Яглут', FaderLocation: 'Фейдер',
+      Vendor_BlackForest: 'Хальдор, торговец', Hildir_camp: 'Хильдир', BogWitch_Camp: 'Болотная ведьма', Hildir_cave: 'Воющая пещера',
+      Hildir_plainsfortress: 'Запечатанная башня', Mistlands_DvergrTownEntrance1: 'Заражённый рудник', Mistlands_DvergrTownEntrance2: 'Заражённый рудник'},
+    bosses: ['Эйктюр', 'Древний', 'Масса костей', 'Модер', 'Яглут', 'Королева', 'Фейдер'],
+    visited: 'рядом были', num: 'ru'
+  }
+};
+const BOSS_KEYS = ['defeated_eikthyr', 'defeated_gdking', 'defeated_bonemass', 'defeated_dragon', 'defeated_goblinking', 'defeated_queen', 'defeated_fader'];
+const BC = {meadows: '#8fb04a', forest: '#3b6a33', swamp: '#7a5a3a', mountain: '#8ea3b3', plains: '#d7b23d', mist: '#7d6aa3', ashlands: '#b8402a', north: '#7fb3d4', other: '#8b8070'};
+const QN = 'Mistlands_DvergrBossEntrance1', TN = 'Hildir_crypt';
+const ALT = ['Eikthyrnir', 'GDKing', 'Bonemass', 'Dragonqueen', 'GoblinKing', 'FaderLocation'];
+const POI = ['Vendor_BlackForest', 'Hildir_camp', 'BogWitch_Camp', 'Hildir_cave', 'Hildir_plainsfortress'];
+const MINES = ['Mistlands_DvergrTownEntrance1', 'Mistlands_DvergrTownEntrance2'];
+
+const qp = new URLSearchParams(location.search);
+let lang = qp.get('lang') === 'ru' || qp.get('lang') === 'en' ? qp.get('lang') : (/^ru\b/i.test(navigator.language || '') ? 'ru' : 'en');
+let t = TX[lang];
+
+// ---------- state ----------
+let D = null, T = {}, fog = null, W = 0, H = 0, dpr = 1;
+const view = {x: 0, z: 0, s: 0.03};
+let marks = [], qs = [], start = null, anchor = null, qNear = null, pick = null, explored = 0, nLoc = 0;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const dist = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
+const brg = (a, b) => (Math.atan2(b.x - a.x, b.z - a.z) * 180 / Math.PI + 360) % 360;
+const num = (v, f) => v.toLocaleString(t.num, {minimumFractionDigits: f, maximumFractionDigits: f});
+const km = d => num(d / 1000, 1) + ' ' + t.km;
+const dir = b => Math.round(b) % 360 + '° ' + t.dirs[Math.round(b / 22.5) % 16];
+const scr = (x, z) => [W / 2 + (x - view.x) * view.s, H / 2 - (z - view.z) * view.s];
+const wld = (sx, sy) => ({x: view.x + (sx - W / 2) / view.s, z: view.z - (sy - H / 2) / view.s});
+const pts = n => { const p = T[n] ? T[n].p : [], r = []; for (let i = 0; i + 2 < p.length; i += 3) r.push({x: +p[i], z: +p[i + 1], v: p[i + 2] ? 1 : 0, n}); return r; };
+const nameOf = m => m.custom ? t.point : (t.names[m.n] || m.n);
+
+function valid(j) {
+  return j && typeof j === 'object' && Array.isArray(j.types) && typeof j.zones === 'string' &&
+    Number.isInteger(j.zoneR) && j.zoneR > 0 && j.zoneR <= 400 &&
+    j.types.every(x => x && typeof x.n === 'string' && Array.isArray(x.p));
+}
+
+function load(j) {
+  if (!valid(j)) throw new Error('bad');
+  let bin = '';
+  try { bin = atob(j.zones); } catch (e) { throw new Error('bad'); }
+  D = j; T = {};
+  for (const x of D.types) T[x.n] = x;
+  nLoc = D.types.reduce((a, x) => a + Math.floor(x.p.length / 3), 0);
+  start = pts('StartTemple')[0] || {x: 0, z: 0, v: 1, n: 'StartTemple'};
+  qs = pts(QN);
+  // fog: bitmap of zones that were loaded -> image where the explored part is transparent
+  const R = D.zoneR, n = 2 * R;
+  const c = document.createElement('canvas'); c.width = n; c.height = n;
+  const g = c.getContext('2d'), img = g.createImageData(n, n);
+  explored = 0;
+  for (let zz = 0; zz < n; zz++) for (let zx = 0; zx < n; zx++) {
+    const k = zz * n + zx, seen = (bin.charCodeAt(k >> 3) >> (k & 7)) & 1;
+    explored += seen;
+    const o = ((n - 1 - zz) * n + zx) * 4;
+    img.data[o] = 52; img.data[o + 1] = 40; img.data[o + 2] = 26; img.data[o + 3] = seen ? 0 : 120;
+  }
+  g.putImageData(img, 0, 0);
+  fog = c;
+  marks = [];
+  marks.push({...start, k: 'start', pri: 1});
+  for (const q of qs) marks.push({...q, k: 'queen', pri: 1});
+  for (const p of pts(TN)) marks.push({...p, k: 'tomb', pri: 1});
+  for (const n of ALT) for (const p of pts(n)) marks.push({...p, k: 'alt', pri: 2});
+  for (const n of POI) for (const p of pts(n)) marks.push({...p, k: 'poi', pri: p.v ? 2 : 3});
+  for (const n of MINES) for (const p of pts(n)) marks.push({...p, k: 'mine', pri: p.v ? 3 : 4});
+  anchor = marks[0];
+  pick = null;
+}
+
+function setAnchor(m) {
+  anchor = m;
+  qNear = qs.length ? qs.reduce((a, b) => dist(anchor, a) < dist(anchor, b) ? a : b) : null;
+  texts(); draw();
+}
+
+// ---------- texts on the page ----------
+function texts() {
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  $('title').textContent = t.title;
+  $('lang').textContent = t.other;
+  $('lang').setAttribute('aria-label', lang === 'en' ? 'Русский' : 'English');
+  $('openTxt').textContent = t.open;
+  $('v-world').textContent = t.vWorld; $('v-start').textContent = t.vStart; $('v-queen').textContent = t.vQueen;
+  $('v-queen').hidden = !qs.length;
+  $('zin').setAttribute('aria-label', t.zin); $('zout').setAttribute('aria-label', t.zout);
+  cv.setAttribute('aria-label', t.mapAria);
+  $('qH').textContent = t.qH; $('anchorLbl').textContent = t.anchorLbl; $('qListH').textContent = t.qListH;
+  $('qTip').textContent = t.qTip; $('qRowsNote').textContent = t.rowsNote;
+  $('bossH').textContent = t.bossH; $('keysH').textContent = t.keysH; $('keysNote').textContent = t.keysNote;
+  $('readH').textContent = t.readH; $('read1').textContent = t.read1; $('read3').textContent = t.read3; $('read4').textContent = t.read4;
+  $('read2').innerHTML = esc(t.read2) + Object.keys(BC).map(b => '<span class="bio"><i style="background:' + BC[b] + '"></i>' + esc(t.biomes[b]) + '</span>').join(', ') + '.';
+  $('foot').innerHTML = esc(t.foot) + '<a href="https://github.com/play4cake/valheim-interactive-map">valheim-interactive-map</a>.';
+  if (!pick) $('read').textContent = t.hint;
+  if (!D) return;
+  const pct = num(explored * 64 * 64 / (Math.PI * 1e8) * 100, 1) + ' %';
+  $('sub').textContent = t.sub(typeof D.world === 'string' ? D.world.slice(0, 80) : '', num(+D.day || 0, 0), num(nLoc, 0), pct);
+  // anchor chips: start, every Smouldering Tomb, and a custom point
+  const opts = [marks[0], ...marks.filter(m => m.k === 'tomb')];
+  if (anchor.custom) opts.push(anchor);
+  let ti = 0;
+  $('anchors').innerHTML = opts.map((m, i) => {
+    const nm = m.k === 'tomb' ? nameOf(m) + ' ' + (++ti) + (m.v ? ' · ' + t.visited : '') : nameOf(m);
+    return '<button type="button" data-i="' + i + '" aria-pressed="' + (m === anchor) + '">' + esc(nm) + '</button>';
+  }).join('');
+  for (const b of $('anchors').querySelectorAll('button')) b.addEventListener('click', () => setAnchor(opts[+b.dataset.i]));
+  if (qNear) {
+    $('qBig').textContent = km(dist(anchor, qNear)) + ' · ' + dir(brg(anchor, qNear));
+    $('qSub').textContent = t.qBigSub(nameOf(anchor), Math.round(qNear.x), Math.round(qNear.z));
+  } else { $('qBig').textContent = ''; $('qSub').textContent = t.qNone; }
+  const max = Math.max(1, ...qs.map(q => dist(anchor, q)));
+  const sorted = [...qs].sort((a, b) => dist(anchor, a) - dist(anchor, b));
+  $('qrows').innerHTML = sorted.map(q => '<button type="button" class="row' + (q === qNear ? ' near' : '') + '" data-i="' + qs.indexOf(q) + '"><span><b>' +
+    esc(km(dist(anchor, q)) + ', ' + dir(brg(anchor, q))) + '</b> · ' + esc(q.v ? t.seen : t.notSeen) + '</span><small>x ' + Math.round(q.x) + ', z ' + Math.round(q.z) +
+    '</small><span class="bar"><i style="width:' + (dist(anchor, q) / max * 100).toFixed(1) + '%"></i></span></button>').join('');
+  for (const b of $('qrows').querySelectorAll('button')) b.addEventListener('click', () => {
+    const q = qs[+b.dataset.i];
+    press(null);
+    fit(q.x - 1500, q.z - 1500, q.x + 1500, q.z + 1500);
+    box.scrollIntoView({behavior: 'smooth', block: 'center'});
+  });
+  const keys = new Set((Array.isArray(D.keys) ? D.keys : []).map(String));
+  $('boss').innerHTML = BOSS_KEYS.map((k, i) => '<span class="chip' + (keys.has(k) ? ' ok' : '') + '">' + esc(t.bosses[i] + ' · ' + (keys.has(k) ? t.defeated : t.notYet)) + '</span>').join('');
+  const rest = [...keys].filter(k => !BOSS_KEYS.includes(k)).sort();
+  $('keys').innerHTML = rest.length ? rest.map(k => '<span class="chip">' + esc(k.slice(0, 60)) + '</span>').join('') : '<span class="chip">' + esc(t.noKeys) + '</span>';
+  document.documentElement.dataset.queens = String(qs.length);
+}
+
+// ---------- drawing ----------
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = box.clientWidth; H = box.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  draw();
+}
+function fit(x0, z0, x1, z1) {
+  view.x = (x0 + x1) / 2; view.z = (z0 + z1) / 2;
+  view.s = Math.max(.004, Math.min(3, W / Math.max(x1 - x0, 1), H / Math.max(z1 - z0, 1)));
+  draw();
+}
+function press(id) { for (const b of $('ctl').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.id === id)); }
+function preset(id) {
+  if (!D) return;
+  press(id);
+  const pad = (a, b, p) => fit(Math.min(a.x, b.x) - p, Math.min(a.z, b.z) - p, Math.max(a.x, b.x) + p, Math.max(a.z, b.z) + p);
+  if (id === 'v-start') pad(start, start, 2500);
+  else if (id === 'v-queen' && qNear) pad(anchor, qNear, 1300);
+  else fit(-10600, -10600, 10600, 10600);
+}
+
+function shape(k, x, y, sel) {
+  ctx.lineWidth = 2;
+  if (k === 'queen') {
+    const r = sel ? 11 : 8;
+    ctx.fillStyle = sel ? '#c62f22' : '#e07a6f'; ctx.strokeStyle = '#2a0d09';
+    ctx.beginPath(); ctx.moveTo(x - r, y + r * .6); ctx.lineTo(x - r, y - r * .5); ctx.lineTo(x - r * .5, y); ctx.lineTo(x, y - r * .9);
+    ctx.lineTo(x + r * .5, y); ctx.lineTo(x + r, y - r * .5); ctx.lineTo(x + r, y + r * .6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (k === 'tomb') {
+    const r = sel ? 9 : 7;
+    ctx.fillStyle = sel ? '#e2661c' : '#d08a50'; ctx.strokeStyle = '#2b1a0c';
+    ctx.beginPath(); ctx.moveTo(x, y - r * 1.3); ctx.quadraticCurveTo(x + r, y - r * .2, x + r * .8, y + r * .7); ctx.lineTo(x - r * .8, y + r * .7);
+    ctx.quadraticCurveTo(x - r, y - r * .2, x, y - r * 1.3); ctx.fill(); ctx.stroke();
+  } else if (k === 'start') {
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#13201f'; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#13201f'; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill();
+  } else if (k === 'poi') {
+    ctx.fillStyle = '#1f6f78'; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 7); ctx.fill(); ctx.stroke();
+  } else if (k === 'alt') {
+    ctx.fillStyle = '#13201f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 5.5, y + 4.5); ctx.lineTo(x - 5.5, y + 4.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (k === 'mine') {
+    const r = sel ? 5 : 4;
+    ctx.fillStyle = sel ? '#4a3a72' : 'rgba(74,58,114,.35)'; ctx.strokeStyle = '#4a3a72'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (k === 'pin') {
+    ctx.fillStyle = '#c62f22'; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); ctx.stroke();
+  }
+}
+function text(s, x, y, bold, color) {
+  ctx.font = (bold ? '700 ' : '500 ') + '14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(244,236,214,.95)'; ctx.lineJoin = 'round';
+  ctx.strokeText(s, x, y); ctx.fillStyle = color || '#13201f'; ctx.fillText(s, x, y);
+}
+function label(m) {
+  let s = nameOf(m);
+  if (m.k === 'queen' && m === qNear) s += ' · ' + km(dist(anchor, m));
+  else if (m.v && (m.k === 'tomb' || m.k === 'queen' || m.k === 'mine')) s += ' · ' + t.visited;
+  return s;
+}
+
+function draw() {
+  if (!W) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#cfc3a3'; ctx.fillRect(0, 0, W, H);
+  const [cx, cy] = scr(0, 0);
+  ctx.fillStyle = '#e9e1c9'; ctx.beginPath(); ctx.arc(cx, cy, 10500 * view.s, 0, 7); ctx.fill();
+  if (!D) return;
+  // grid every 1, 2 or 5 km
+  const step = view.s * 1000 > 45 ? 1000 : view.s * 2000 > 45 ? 2000 : 5000;
+  ctx.strokeStyle = 'rgba(19,32,31,.08)'; ctx.lineWidth = 1; ctx.beginPath();
+  const a = wld(0, H), b = wld(W, 0);
+  for (let x = Math.ceil(a.x / step) * step; x <= b.x; x += step) { const [sx] = scr(x, 0); ctx.moveTo(sx, 0); ctx.lineTo(sx, H); }
+  for (let z = Math.ceil(a.z / step) * step; z <= b.z; z += step) { const [, sy] = scr(0, z); ctx.moveTo(0, sy); ctx.lineTo(W, sy); }
+  ctx.stroke();
+  // places of the world, coloured by biome
+  const r = Math.max(1.4, Math.min(5, view.s * 45));
+  for (const ty of D.types) {
+    ctx.fillStyle = BC[ty.b] || BC.other;
+    const p = ty.p;
+    for (let i = 0; i + 2 < p.length; i += 3) {
+      const [sx, sy] = scr(p[i], p[i + 1]);
+      if (sx < -5 || sy < -5 || sx > W + 5 || sy > H + 5) continue;
+      ctx.globalAlpha = p[i + 2] ? .95 : .6;
+      ctx.fillRect(sx - r / 2, sy - r / 2, r, r);
+    }
+  }
+  ctx.globalAlpha = 1;
+  // fog over unexplored zones
+  const R = D.zoneR, [fx, fy] = scr(-R * 64 - 32, (R - 1) * 64 + 32);
+  ctx.imageSmoothingEnabled = true;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 10500 * view.s, 0, 7); ctx.clip();
+  ctx.drawImage(fog, fx, fy, 2 * R * 64 * view.s, 2 * R * 64 * view.s); ctx.restore();
+  // line from the chosen point to the nearest Queen entrance
+  if (qNear && dist(anchor, qNear) > 1) {
+    const [ax, ay] = scr(anchor.x, anchor.z), [bx, by] = scr(qNear.x, qNear.z);
+    ctx.save(); ctx.strokeStyle = '#c62f22'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
+    if (Math.hypot(bx - ax, by - ay) > 140) { ctx.textAlign = 'center'; text(km(dist(anchor, qNear)) + ' · ' + dir(brg(anchor, qNear)), (ax + bx) / 2, (ay + by) / 2 - 8, true, '#a0241a'); ctx.textAlign = 'left'; }
+  }
+  // markers and labels without overlaps
+  const lim = view.s > .14 ? 4 : view.s > .055 ? 3 : view.s > .03 ? 2 : 1;
+  const all = anchor && anchor.custom ? [...marks, {...anchor, k: 'pin', pri: 1}] : marks;
+  const vis = all.filter(m => m.pri <= Math.max(lim, 3) || m.k === 'mine').map(m => ({m, sc: scr(m.x, m.z)}))
+    .filter(o => o.sc[0] > -20 && o.sc[1] > -20 && o.sc[0] < W + 20 && o.sc[1] < H + 20);
+  const hot = m => m === anchor || m === qNear;
+  for (const o of [...vis].sort((p, q) => q.m.pri - p.m.pri)) shape(o.m.k, o.sc[0], o.sc[1], hot(o.m) || (o.m.k === 'mine' && o.m.v));
+  const used = [];
+  const order = o => (hot(o.m) ? 0 : o.m.pri);
+  for (const o of vis.filter(o => o.m.pri <= lim || hot(o.m)).sort((p, q) => order(p) - order(q))) {
+    const s = label(o.m);
+    ctx.font = (hot(o.m) ? '700 ' : '500 ') + '14px system-ui, sans-serif';
+    const w = ctx.measureText(s).width, x = o.sc[0] + 12, y = o.sc[1] + 5;
+    const rc = [x - 2, y - 14, x + w + 2, y + 4];
+    if (used.some(u => rc[0] < u[2] && rc[2] > u[0] && rc[1] < u[3] && rc[3] > u[1])) continue;
+    used.push(rc);
+    text(s, x, y, hot(o.m), o.m === qNear ? '#a0241a' : '#13201f');
+  }
+  // north and scale
+  text(t.north, 14, 24, true);
+  const nice = [100, 200, 500, 1000, 2000, 5000].find(v => v * view.s > 70) || 5000;
+  ctx.fillStyle = '#13201f'; ctx.fillRect(14, H - 22, nice * view.s, 4);
+  text(nice >= 1000 ? nice / 1000 + ' ' + t.km : nice + ' ' + t.m, 14, H - 30, true);
+}
+
+// ---------- tap: coordinates and distance ----------
+function readout() {
+  if (!pick) { $('read').textContent = t.hint; return; }
+  const p = pick, nm = p.custom ? '' : '<b>' + esc(nameOf(p)) + '</b> · ';
+  const d = p === anchor ? '' : ' · ' + esc(t.from + ' ' + nameOf(anchor)) + ' ' + esc(km(dist(anchor, p)) + ', ' + dir(brg(anchor, p)));
+  $('read').innerHTML = nm + 'x ' + Math.round(p.x) + ', z ' + Math.round(p.z) + d +
+    (p === anchor ? '' : ' <button type="button" id="here">' + esc(t.here) + '</button>');
+  if ($('here')) $('here').addEventListener('click', () => { setAnchor(pick); readout(); });
+}
+function tap(sx, sy) {
+  let best = null, bd = 22;
+  for (const m of marks) { const [mx, my] = scr(m.x, m.z), d = Math.hypot(mx - sx, my - sy); if (d < bd) { bd = d; best = m; } }
+  const w = wld(sx, sy);
+  pick = best || {x: w.x, z: w.z, custom: true, k: 'pin'};
+  readout();
+}
+
+// ---------- pan, wheel, two fingers ----------
+const ptr = new Map();
+let moved = 0;
+function zoomAt(sx, sy, f) {
+  const w = wld(sx, sy);
+  view.s = Math.max(.004, Math.min(3, view.s * f));
+  view.x = w.x - (sx - W / 2) / view.s; view.z = w.z + (sy - H / 2) / view.s;
+  draw();
+}
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, {x: e.offsetX, y: e.offsetY}); moved = 0; });
+cv.addEventListener('pointermove', e => {
+  const old = ptr.get(e.pointerId);
+  if (!old) return;
+  if (ptr.size === 1) {
+    view.x -= (e.offsetX - old.x) / view.s; view.z += (e.offsetY - old.y) / view.s;
+    moved += Math.abs(e.offsetX - old.x) + Math.abs(e.offsetY - old.y);
+    ptr.set(e.pointerId, {x: e.offsetX, y: e.offsetY}); draw();
+  } else if (ptr.size === 2) {
+    const other = [...ptr.entries()].find(([id]) => id !== e.pointerId)[1];
+    const d0 = Math.hypot(old.x - other.x, old.y - other.y), d1 = Math.hypot(e.offsetX - other.x, e.offsetY - other.y);
+    ptr.set(e.pointerId, {x: e.offsetX, y: e.offsetY}); moved += 99;
+    if (d0 > 0) zoomAt((e.offsetX + other.x) / 2, (e.offsetY + other.y) / 2, d1 / d0);
+  }
+});
+cv.addEventListener('pointerup', e => { if (ptr.has(e.pointerId) && ptr.size === 1 && moved < 6 && D) tap(e.offsetX, e.offsetY); ptr.delete(e.pointerId); });
+cv.addEventListener('pointercancel', e => ptr.delete(e.pointerId));
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * .0015)); }, {passive: false});
+$('zin').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.6));
+$('zout').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
+for (const id of ['v-world', 'v-start', 'v-queen']) $(id).addEventListener('click', () => preset(id));
+$('lang').addEventListener('click', () => { lang = lang === 'en' ? 'ru' : 'en'; t = TX[lang]; texts(); readout(); draw(); });
+
+// ---------- data ----------
+function show(j) {
+  load(j);
+  setAnchor(anchor);
+  resize(); preset('v-world'); readout();
+  document.documentElement.dataset.ready = '1';
+}
+function fail(msg) {
+  $('read').innerHTML = '<span class="err">' + esc(msg) + '</span>';
+  document.documentElement.dataset.ready = 'error';
+}
+$('file').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  f.text().then(s => show(JSON.parse(s))).catch(() => fail(t.badFile));
+});
+new ResizeObserver(resize).observe(box);
+texts();
+// ?data=other-world.json loads another file next to the page (only plain file names)
+const src = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.json$/.test(qp.get('data') || '') ? qp.get('data') : 'data.json';
+fetch(src, {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(show).catch(e => fail(e && e.message === 'bad' ? t.badFile : t.loadErr));
+}
+</script>
+</body>
+</html>

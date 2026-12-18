@@ -1,0 +1,37 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: data.json is the output of the demo script
+        run: python3 tools/make-demo.py --check data.json
+
+      - name: The page script parses, nothing is loaded from other sites
+        run: python3 tools/check-page.py
+
+      - name: The page draws the demo in headless Chrome
+        run: bash tools/smoke-test.sh
+
+      - name: ShellCheck
+        run: shellcheck -S warning tools/*.sh
+
+      - name: Secrets audit
+        run: bash tools/audit.sh

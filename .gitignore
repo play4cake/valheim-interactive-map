@@ -1,0 +1,18 @@
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+# python
+__pycache__/
+*.pyc
+# leftovers
+*.bak
+*.old
+*.save
+*~
+*.sw?
+*.tmp
+# your own world data: export it next to the page on your server, not into the repo
+my-*.json
+world-*.json

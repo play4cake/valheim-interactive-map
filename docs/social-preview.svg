@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1714"/><stop offset="0.6" stop-color="#16302a"/><stop offset="1" stop-color="#234a3c"/></linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7be0b0"/><stop offset="1" stop-color="#2fa37a"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#e8763a"/></linearGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.2" fill="#a9e6cb"/></pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/><rect width="1280" height="640" fill="url(#dots)" opacity="0.13"/>
+  <g transform="translate(80,40) scale(0.9)">
+    <circle cx="128" cy="128" r="98" fill="#10211b" stroke="url(#a)" stroke-width="14"/>
+    <path d="M98 122 C84 96 108 78 122 94 C134 74 168 70 172 92 C164 110 150 120 154 146 C146 172 118 176 108 158 C90 150 92 134 98 122 Z" fill="#a9e6cb" opacity="0.3"/>
+    <g fill="#7d6aa3"><circle cx="70" cy="96" r="5"/><circle cx="82" cy="78" r="4"/><circle cx="186" cy="150" r="5"/></g>
+    <g fill="#b8402a"><circle cx="108" cy="204" r="4"/><circle cx="134" cy="208" r="4"/></g>
+    <g fill="#7fb3d4"><circle cx="118" cy="50" r="4"/><circle cx="142" cy="48" r="4"/></g>
+    <path d="M112 146 C124 130 140 122 152 108" fill="none" stroke="url(#b)" stroke-width="8" stroke-dasharray="2 14" stroke-linecap="round"/>
+    <circle cx="112" cy="146" r="11" fill="#10211b" stroke="#ffffff" stroke-width="5"/><circle cx="112" cy="146" r="4" fill="#ffffff"/>
+    <path transform="translate(160,92) scale(2)" d="M-12 7 L-14 -7 L-6 0 L0 -11 L6 0 L14 -7 L12 7 Z" fill="url(#b)" stroke="#10211b" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+  <text x="340" y="160" font-family="DejaVu Sans, Noto Sans, sans-serif" font-weight="bold" font-size="56" fill="#ffffff">valheim-interactive-map</text>
+  <text x="343" y="214" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="27" fill="#d4f2e4">find the Queen and the bosses of your Valheim world</text>
+  <g transform="translate(90,300)">
+    <rect width="300" height="250" rx="16" fill="#10211b" stroke="#7be0b0" stroke-opacity="0.55" stroke-width="2"/>
+    <g transform="translate(35,12)">
+      <circle cx="115" cy="112" r="96" fill="#1a2f28" stroke="#2fa37a" stroke-opacity="0.6" stroke-width="2"/>
+      <path d="M98 106 C88 82 114 70 124 86 C134 70 162 64 166 82 C158 98 144 110 146 132 C138 156 114 158 104 142 C88 134 92 120 98 106 Z" fill="#a9e6cb" opacity="0.32"/>
+      <g fill="#7d6aa3"><circle cx="58" cy="72" r="3.5"/><circle cx="70" cy="58" r="3.5"/><circle cx="178" cy="146" r="3.5"/><circle cx="46" cy="134" r="3.5"/></g>
+      <g fill="#b8402a"><circle cx="92" cy="192" r="3"/><circle cx="116" cy="198" r="3"/><circle cx="142" cy="192" r="3"/></g>
+      <g fill="#7fb3d4"><circle cx="102" cy="26" r="3"/><circle cx="128" cy="24" r="3"/></g>
+      <g fill="#8fb04a"><circle cx="108" cy="110" r="2.4"/><circle cx="124" cy="122" r="2.4"/><circle cx="102" cy="124" r="2.4"/></g>
+      <path d="M115 116 C128 98 146 84 166 62" fill="none" stroke="#ff9830" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+      <circle cx="115" cy="116" r="7" fill="#10211b" stroke="#ffffff" stroke-width="3"/><circle cx="115" cy="116" r="2.6" fill="#ffffff"/>
+      <path transform="translate(170,54) scale(1.2)" d="M-12 7 L-14 -7 L-6 0 L0 -11 L6 0 L14 -7 L12 7 Z" fill="url(#b)" stroke="#10211b" stroke-width="1.5" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g transform="translate(430,300)" font-family="DejaVu Sans, Noto Sans, sans-serif">
+    <rect width="760" height="250" rx="16" fill="#10211b" stroke="#7be0b0" stroke-opacity="0.55" stroke-width="2"/>
+    <text x="32" y="52" font-weight="bold" font-size="24" fill="#ffffff">Where is the Queen</text>
+    <text x="32" y="98" font-size="19" fill="#d4f2e4"><tspan font-weight="bold" fill="#ffffff">2.4 km, NE</tspan>  ·  players were near</text>
+    <rect x="32" y="110" width="696" height="9" rx="4.5" fill="#1f3a31"/><rect x="32" y="110" width="232" height="9" rx="4.5" fill="url(#b)"/>
+    <text x="32" y="154" font-size="19" fill="#d4f2e4"><tspan font-weight="bold" fill="#ffffff">6.3 km, SSE</tspan>  ·  nobody was here</text>
+    <rect x="32" y="166" width="696" height="9" rx="4.5" fill="#1f3a31"/><rect x="32" y="166" width="508" height="9" rx="4.5" fill="#2fa37a"/>
+    <text x="32" y="210" font-size="19" fill="#d4f2e4"><tspan font-weight="bold" fill="#ffffff">8.1 km, NW</tspan>  ·  nobody was here</text>
+    <rect x="32" y="222" width="696" height="9" rx="4.5" fill="#1f3a31"/><rect x="32" y="222" width="652" height="9" rx="4.5" fill="#2fa37a"/>
+  </g>
+  <text x="640" y="604" text-anchor="middle" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="23" letter-spacing="1" fill="#8cbfa8">Valheim  ·  one static page  ·  EN / RU  ·  read-only export</text>
+</svg>
