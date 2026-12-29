@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README: a diagram, a terminal, more screenshots of the demo (the way to the Queen, the lower part of the page, phones), one row of badges; `tools/render-images.sh` makes them. No code changes.
+
 ## 1.0.0 — 2026-12-19
 
 First public version. The format of the world save was worked out on a LinuxGSM dedicated server (world version 42).

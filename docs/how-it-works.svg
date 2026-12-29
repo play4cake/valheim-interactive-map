@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="740" viewBox="0 0 1280 740">
+<!-- How it works; file names and rules are from tools/vh-export.py and index.html 1.0.0 -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1714"/><stop offset="0.6" stop-color="#16302a"/><stop offset="1" stop-color="#234a3c"/></linearGradient>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a30"/><stop offset="1" stop-color="#152c25"/></linearGradient>
+<linearGradient id="blk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#25493c"/><stop offset="1" stop-color="#1d3a30"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#234a3c"/><stop offset="1" stop-color="#1b382f"/></linearGradient>
+<linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7be0b0"/><stop offset="1" stop-color="#2fa37a"/></linearGradient>
+<pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.2" fill="#7be0b0" opacity="0.12"/></pattern>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/></filter>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffe08a"/></marker>
+</defs>
+<rect width="1280" height="740" rx="16" fill="url(#bg)"/><rect width="1280" height="740" rx="16" fill="url(#dots)"/>
+<g font-family="DejaVu Sans, Noto Sans, sans-serif">
+<text x="40" y="48" font-size="26" font-weight="bold" fill="#ffffff">How valheim-interactive-map works</text>
+<rect x="40" y="58" width="120" height="3" rx="1.5" fill="url(#hdr)"/>
+<text x="40" y="84" font-size="14" fill="#8cbfa8">the world save → one Python script → data.json → one web page · the world is only read, nothing is installed into the server</text>
+<rect x="30" y="108" width="350" height="390" rx="13" fill="url(#card)" stroke="#7be0b0" stroke-opacity="0.8" filter="url(#sh)"/>
+<text x="50" y="139" font-size="17" font-weight="bold" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif">🛡️</tspan> Valheim server</text>
+<text x="50" y="159" font-size="12.5" fill="#8cbfa8">current world format, version 42 tested</text>
+<rect x="46" y="176" width="318" height="72" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="70" cy="212.0" r="15" fill="#5ee6a0" fill-opacity="0.22"/>
+<text x="70" y="218.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🌍</tspan></text>
+<text x="94" y="199.0" font-size="14.5" font-weight="bold" fill="#ffffff">World file</text>
+<text x="94" y="217.0" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">worlds_local/&lt;world&gt;/_main.*.db2</text>
+<text x="94" y="235.0" font-size="12.5" fill="#cfeadd">the newest one is taken</text>
+<rect x="46" y="262" width="318" height="72" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="70" cy="298.0" r="15" fill="#7cc4ff" fill-opacity="0.22"/>
+<text x="70" y="304.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🏷️</tspan></text>
+<text x="94" y="285.0" font-size="14.5" font-weight="bold" fill="#ffffff">Names of places</text>
+<text x="94" y="303.0" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">…/SoftRef/manifest</text>
+<text x="94" y="321.0" font-size="12.5" fill="#cfeadd">from the files of the same server</text>
+<rect x="46" y="392" width="318" height="72" rx="10" fill="url(#blk)" stroke="#ff6f7d"/>
+<circle cx="70" cy="428.0" r="15" fill="#ff6f7d" fill-opacity="0.22"/>
+<text x="70" y="434.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🚫</tspan></text>
+<text x="94" y="415.0" font-size="14.5" font-weight="bold" fill="#ffffff">Never opened</text>
+<text x="94" y="433.0" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">*.chunk</text>
+<text x="94" y="451.0" font-size="12.5" fill="#cfeadd">buildings, items, players</text>
+<rect x="490" y="108" width="340" height="390" rx="13" fill="url(#card)" stroke="#7be0b0" stroke-opacity="0.8" filter="url(#sh)"/>
+<text x="510" y="139" font-size="17" font-weight="bold" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif">⚙️</tspan> vh-export.py</text>
+<text x="510" y="159" font-size="12.5" fill="#8cbfa8">Python 3, no packages, read-only</text>
+<rect x="506" y="176" width="308" height="62" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="530" cy="207.0" r="15" fill="#7cc4ff" fill-opacity="0.22"/>
+<text x="530" y="213.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🌫️</tspan></text>
+<text x="554" y="203.0" font-size="14.5" font-weight="bold" fill="#ffffff">Explored zones</text>
+<text x="554" y="221.0" font-size="12.5" fill="#cfeadd">64 × 64 m squares, packed to bits</text>
+<rect x="506" y="250" width="308" height="62" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="530" cy="281.0" r="15" fill="#ffb84d" fill-opacity="0.22"/>
+<text x="530" y="287.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🔑</tspan></text>
+<text x="554" y="277.0" font-size="14.5" font-weight="bold" fill="#ffffff">World keys</text>
+<text x="554" y="295.0" font-size="12.5" fill="#cfeadd">defeated bosses and the rest</text>
+<rect x="506" y="324" width="308" height="62" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="530" cy="355.0" r="15" fill="#5ee6a0" fill-opacity="0.22"/>
+<text x="530" y="361.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">📍</tspan></text>
+<text x="554" y="351.0" font-size="14.5" font-weight="bold" fill="#ffffff">Places</text>
+<text x="554" y="369.0" font-size="12.5" fill="#cfeadd">32-bit hash → name from the manifest</text>
+<rect x="506" y="398" width="308" height="62" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="530" cy="429.0" r="15" fill="#c49bff" fill-opacity="0.22"/>
+<text x="530" y="435.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🎨</tspan></text>
+<text x="554" y="425.0" font-size="14.5" font-weight="bold" fill="#ffffff">Biome by name</text>
+<text x="554" y="443.0" font-size="12.5" fill="#cfeadd">colour of the dot on the map</text>
+<rect x="940" y="108" width="310" height="132" rx="13" fill="url(#card)" stroke="#ffb84d" stroke-opacity="0.8" filter="url(#sh)"/>
+<text x="960" y="139" font-size="17" font-weight="bold" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif">📦</tspan> data.json</text>
+<text x="960" y="166" font-size="13" fill="#cfeadd">day · keys · zones · places</text>
+<text x="960" y="188" font-size="13" fill="#cfeadd">the world name only with --name</text>
+<text x="960" y="214" font-size="13" fill="#5ee6a0">no nicknames, no Steam IDs</text>
+<rect x="940" y="290" width="310" height="208" rx="13" fill="url(#card)" stroke="#7be0b0" stroke-opacity="0.8" filter="url(#sh)"/>
+<text x="960" y="321" font-size="17" font-weight="bold" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif">🗺️</tspan> index.html</text>
+<text x="960" y="341" font-size="12.5" fill="#8cbfa8">one file, English and Russian</text>
+<rect x="956" y="358" width="278" height="34" rx="9" fill="#0b1210" stroke="#ff6f7d" stroke-opacity="0.7"/>
+<text x="970" y="379.5" font-size="12.5" fill="#eefaf4"><tspan font-family="Noto Color Emoji, sans-serif">👑</tspan> nearest Queen, distance, direction</text>
+<rect x="956" y="402" width="278" height="34" rx="9" fill="#0b1210" stroke="#5ee6a0" stroke-opacity="0.7"/>
+<text x="970" y="423.5" font-size="12.5" fill="#eefaf4"><tspan font-family="Noto Color Emoji, sans-serif">✅</tspan> bosses: defeated or not yet</text>
+<rect x="956" y="446" width="278" height="34" rx="9" fill="#0b1210" stroke="#7cc4ff" stroke-opacity="0.7"/>
+<text x="970" y="467.5" font-size="12.5" fill="#eefaf4"><tspan font-family="Noto Color Emoji, sans-serif">📱</tspan> drag, wheel, two fingers</text>
+<path d="M382 212 L488 212" fill="none" stroke="#5ee6a0" stroke-width="2.4" marker-end="url(#ag)"/>
+<circle cx="435" cy="212" r="11" fill="#5ee6a0"/>
+<text x="435" y="216.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#14122b">1</text>
+<path d="M382 298 L488 298" fill="none" stroke="#7cc4ff" stroke-width="2.4" marker-end="url(#ab)"/>
+<circle cx="435" cy="298" r="11" fill="#7cc4ff"/>
+<text x="435" y="302.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#14122b">1</text>
+<path d="M832 174 L938 174" fill="none" stroke="#ffb84d" stroke-width="2.4" marker-end="url(#ao)"/>
+<circle cx="885" cy="174" r="11" fill="#ffb84d"/>
+<text x="885" y="178.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#14122b">2</text>
+<path d="M1095 242 L1095 288" fill="none" stroke="#ffb84d" stroke-width="2.4" marker-end="url(#ao)"/>
+<circle cx="1095" cy="264" r="11" fill="#ffb84d"/>
+<text x="1095" y="268.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#14122b">3</text>
+<text x="40" y="540" font-size="16" font-weight="bold" fill="#ffffff">Where to put it</text>
+<rect x="30" y="558" width="296" height="88" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="54" cy="602.0" r="15" fill="#7cc4ff" fill-opacity="0.22"/>
+<text x="54" y="608.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🌐</tspan></text>
+<text x="78" y="589.0" font-size="14.5" font-weight="bold" fill="#ffffff">Any web server</text>
+<text x="78" y="607.0" font-size="12.5" fill="#cfeadd">two files in one folder,</text>
+<text x="78" y="625.0" font-size="12.5" fill="#cfeadd">nginx, Caddy, Apache…</text>
+<rect x="338" y="558" width="296" height="88" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="362" cy="602.0" r="15" fill="#5ee6a0" fill-opacity="0.22"/>
+<text x="362" y="608.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">💻</tspan></text>
+<text x="386" y="589.0" font-size="14.5" font-weight="bold" fill="#ffffff">Only for you</text>
+<text x="386" y="607.0" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">python3 -m http.server</text>
+<text x="386" y="625.0" font-size="12.5" fill="#cfeadd">or the Open data.json button</text>
+<rect x="646" y="558" width="296" height="88" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="670" cy="602.0" r="15" fill="#ffb84d" fill-opacity="0.22"/>
+<text x="670" y="608.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🔁</tspan></text>
+<text x="694" y="589.0" font-size="14.5" font-weight="bold" fill="#ffffff">Fresh every 30 minutes</text>
+<text x="694" y="607.0" font-size="12.5" fill="#cfeadd">cron: write data.json.new, then mv,</text>
+<text x="694" y="625.0" font-size="12.5" fill="#cfeadd">the page never sees half a file</text>
+<rect x="954" y="558" width="296" height="88" rx="10" fill="url(#blk)" stroke="#356653"/>
+<circle cx="978" cy="602.0" r="15" fill="#c49bff" fill-opacity="0.22"/>
+<text x="978" y="608.0" font-size="16" text-anchor="middle" fill="#cfeadd"><tspan font-family="Noto Color Emoji, sans-serif">🔒</tspan></text>
+<text x="1002" y="589.0" font-size="14.5" font-weight="bold" fill="#ffffff">Nothing leaves the page</text>
+<text x="1002" y="607.0" font-size="12.5" fill="#cfeadd">other addresses are blocked</text>
+<text x="1002" y="625.0" font-size="12.5" fill="#cfeadd">by its Content-Security-Policy</text>
+<text x="40" y="688" font-size="13" fill="#ffb84d"><tspan font-family="Noto Color Emoji, sans-serif">⚠️</tspan> The map is a spoiler, and the explored zones show where your players go, bases included.</text>
+<text x="40" y="712" font-size="13" fill="#8cbfa8">Put a password on it in your web server if it is only for your group.</text>
+</g>
+</svg>

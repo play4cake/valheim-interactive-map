@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="20" viewBox="0 0 142 20" role="img" aria-label="Map of a Valheim world">
+  <title>Map of a Valheim world</title>
+  <rect width="22" height="20" fill="#231b4a"/>
+  <rect x="22" width="120" height="20" fill="#2fa37a"/>
+  <path d="M11 16.5 C7.5 12.5 6 10.5 6 8.2 A5 5 0 0 1 16 8.2 C16 10.5 14.5 12.5 11 16.5 Z" fill="none" stroke="#ffffff" stroke-width="1.5"/><circle cx="11" cy="8.2" r="1.7" fill="#ffb84d"/>
+  <text x="82" y="14" font-family="DejaVu Sans, Verdana, Noto Sans, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle" textLength="106" lengthAdjust="spacingAndGlyphs">Valheim world map</text>
+</svg>

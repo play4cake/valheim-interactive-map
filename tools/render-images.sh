@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
 # Renders docs/*.svg to PNG and takes the screenshots docs/map-en.png and docs/map-ru.png of the demo
-# with headless Chrome (no network, local fonts only).
+# with headless Chrome (no network, local fonts only). Also docs/map-queen-*.png, docs/map-details-*.png and
+# docs/map-phone.png: the same page after a few clicks. Animated SVGs (docs/terminal-export.svg) are rendered
+# with prefers-reduced-motion: the PNG shows the last frame. docs/badges/*.svg are used as SVG.
 # Usage: tools/render-images.sh   (needs python3 and google-chrome or chromium)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
 # Basic password store (no unlock prompts), no first-run dialogs, no scrollbars.
-FLAGS=(--headless=new --disable-gpu --no-first-run --password-store=basic --use-mock-keychain --hide-scrollbars)
+FLAGS=(--headless=new --disable-gpu --no-first-run --password-store=basic --use-mock-keychain --hide-scrollbars --force-prefers-reduced-motion)
 [ -n "${CI:-}" ] && FLAGS+=(--no-sandbox)
 tmp="$(mktemp -d)"
 port=$((20000 + RANDOM % 20000))
 python3 -m http.server "$port" --bind 127.0.0.1 >/dev/null 2>&1 &
 srv=$!
-trap 'kill "$srv" 2>/dev/null; rm -rf "$tmp"' EXIT
+srv2=""
+trap 'kill "$srv" ${srv2:+"$srv2"} 2>/dev/null; rm -rf "$tmp"' EXIT
 
 for f in docs/*.svg; do
   w=$(grep -o 'width="[0-9]*"' "$f" | head -1 | tr -dc 0-9)
@@ -30,3 +33,46 @@ for lang in en ru; do
     "http://127.0.0.1:$port/index.html?lang=$lang" >/dev/null 2>&1
   echo "docs/map-$lang.png 1600x1250"
 done
+
+# A temporary copy of the page that clicks the buttons from ?do=SELECTOR|SELECTOR after the map is drawn,
+# and a page with three "phones" (the same page in frames, light and dark). Nothing of this gets into the repo.
+mkdir "$tmp/www"
+cp data.json "$tmp/www/"
+python3 - "$tmp/www" <<'PAGES'
+import sys
+click = """(function go(){if(document.documentElement.dataset.ready!=='1')return setTimeout(go,50);
+const q=new URLSearchParams(location.search);
+for(const s of (q.get('do')||'').split('|'))if(s)document.querySelector(s).click();
+if(q.get('to'))document.querySelector(q.get('to')).scrollIntoView();})();
+</script>"""
+page = open("index.html", encoding="utf-8").read()
+assert page.count("</script>") == 1
+open(sys.argv[1] + "/shot.html", "w", encoding="utf-8").write(page.replace("</script>", click))
+frames = [("light", "lang=en"), ("dark", "lang=en&do=%23v-queen"), ("dark", "lang=ru&to=%23qH")]
+html = ("<!DOCTYPE html><style>body{margin:0;background:linear-gradient(135deg,#0f1714,#16302a 60%,#234a3c);display:flex;"
+        "justify-content:center;gap:50px;padding-top:42px;height:900px;box-sizing:border-box}iframe{width:390px;height:796px;"
+        "border:9px solid #0b1210;border-radius:34px;outline:2px solid #356653}</style>")
+for scheme, q in frames:
+    html += '<iframe style="color-scheme:%s" src="shot.html?%s"></iframe>' % (scheme, q)
+open(sys.argv[1] + "/phones.html", "w", encoding="utf-8").write(html)
+# the lower half of the page: a frame can be scrolled before the screenshot, the main window can't
+for lang in ("en", "ru"):
+    open("%s/details-%s.html" % (sys.argv[1], lang), "w", encoding="utf-8").write(
+        "<!DOCTYPE html><style>body{margin:0;overflow:hidden;background:#0e1d1f}iframe{display:block;width:100vw;height:100vh;border:0;color-scheme:dark}</style>"
+        '<iframe src="shot.html?lang=%s&do=%%23anchors%%20button:nth-child(4)&to=%%23qH"></iframe>' % lang)
+PAGES
+port2=$((port + 1))
+python3 -m http.server "$port2" --bind 127.0.0.1 --directory "$tmp/www" >/dev/null 2>&1 &
+srv2=$!
+for _ in $(seq 50); do curl -fs "http://127.0.0.1:$port2/shot.html" >/dev/null 2>&1 && break; sleep 0.1; done
+shot() {  # NAME WIDTH HEIGHT PAGE
+  timeout 60 "$CHROME" "${FLAGS[@]}" --force-device-scale-factor=1 --user-data-dir="$tmp/profile" \
+    --virtual-time-budget=8000 --screenshot="$PWD/docs/$1.png" --window-size="$2,$3" \
+    "http://127.0.0.1:$port2/$4" >/dev/null 2>&1
+  echo "docs/$1.png $2x$3"
+}
+for lang in en ru; do
+  shot "map-queen-$lang" 1400 900 "shot.html?lang=$lang&do=%23anchors%20button:nth-child(4)|%23v-queen"
+  shot "map-details-$lang" 1400 985 "details-$lang.html"
+done
+shot map-phone 1400 900 phones.html
