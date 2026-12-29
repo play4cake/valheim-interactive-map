@@ -3,11 +3,14 @@
 <p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Valheim-world%20map-2fa37a?logo=steam&logoColor=white" alt="Valheim">
-  <img src="https://img.shields.io/badge/HTML-one%20file-E34F26?logo=html5&logoColor=white" alt="One HTML file">
-  <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
-  <img src="https://img.shields.io/badge/languages-EN%20%7C%20RU-4b5563" alt="English and Russian">
-  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT">
+  <a href="https://github.com/play4cake/valheim-interactive-map/releases"><img src="https://img.shields.io/github/v/tag/play4cake/valheim-interactive-map?label=release&amp;style=flat-square&amp;color=7cc4ff&amp;labelColor=231b4a" alt="Release"></a>
+  <a href="https://github.com/play4cake/valheim-interactive-map/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/valheim-interactive-map/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=231b4a" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/valheim-interactive-map?style=flat-square&amp;color=a99be0&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <img src="docs/badges/valheim.svg" alt="Map of a Valheim world">
+  <img src="docs/badges/one-page.svg" alt="One HTML file">
+  <img src="docs/badges/python.svg" alt="Python 3, standard library only">
+  <img src="docs/badges/read-only.svg" alt="The world is only read">
+  <img src="docs/badges/languages.svg" alt="English and Russian">
 </p>
 
 <a id="contents"></a>
@@ -49,6 +52,15 @@ A small Python script reads the world save and writes `data.json`. The page draw
 - 📱 drag, wheel and two-finger zoom, so it works on a phone too
 - 🇬🇧 🇷🇺 English and Russian, the language of the browser by default
 
+<p align="center"><img src="docs/map-queen-en.png" alt="The map zoomed to the way from a Smouldering Tomb to the nearest entrance to the Queen: 5.3 km, 84° E" width="100%"><br><sub>The way from a Smouldering Tomb to the nearest Queen: the <b>To the Queen</b> button (demo world)</sub></p>
+
+<details>
+<summary>👑 Below the map: the list of entrances, bosses, world keys, the legend</summary>
+<p align="center"><img src="docs/map-details-en.png" alt="The lower part of the page in the dark theme: distance to the Queen, five entrances, bosses, world keys, the legend" width="100%"></p>
+</details>
+
+<p align="center"><img src="docs/map-phone.png" alt="The same page on three phone screens: the whole world, the way to the Queen, the list of entrances" width="90%"><br><sub>On a phone, light and dark theme: the page follows the system</sub></p>
+
 <a id="en-demo"></a>
 ## 👀 Try the demo
 
@@ -74,6 +86,8 @@ The demo world is made by [tools/make-demo.py](tools/make-demo.py): the biomes c
 
 No server yet? Here is one: [lgsm-valheim-dedicated-playfab-crossplay-vanila](https://github.com/play4cake/lgsm-valheim-dedicated-playfab-crossplay-vanila).
 
+<p align="center"><img src="docs/how-it-works.png" alt="How it works: the world file and the manifest, vh-export.py, data.json, the page; the chunk files are never opened" width="100%"></p>
+
 <a id="en-export"></a>
 ## 🚀 1. Export your world
 
@@ -89,6 +103,8 @@ python3 tools/vh-export.py ~/.config/unity3d/IronGate/Valheim/worlds_local/MyWor
 ```text
 world file _main.0123.db2: day ~64.3, 9276 locations of 93 types, 7616 explored zones (9.9 % of the map), 8 world keys
 ```
+
+<p align="center"><img src="docs/terminal-export.svg" alt="Animated terminal: export of a world, the local web server, two clear errors" width="95%"><br><sub>The export and two errors (example data). A still frame: <a href="docs/terminal-export.png">terminal-export.png</a></sub></p>
 
 The world name is not in `data.json`. Add `--name "My world"` if you want it on the page.
 
@@ -164,6 +180,15 @@ Found a bug? Open an [issue](https://github.com/play4cake/valheim-interactive-ma
 - 📱 карту можно тянуть и приближать колёсиком или двумя пальцами, на телефоне тоже
 - 🇷🇺 🇬🇧 русский и английский, по умолчанию язык браузера
 
+<p align="center"><img src="docs/map-queen-ru.png" alt="Карта приближена: путь от тлеющей гробницы до ближайшего входа к Королеве, 5,3 км, 84° В" width="100%"><br><sub>Путь от тлеющей гробницы до ближайшей Королевы: кнопка <b>К Королеве</b> (демо-мир)</sub></p>
+
+<details>
+<summary>👑 Под картой: список входов, боссы, ключи мира, как читать карту</summary>
+<p align="center"><img src="docs/map-details-ru.png" alt="Нижняя часть страницы в тёмной теме: расстояние до Королевы, пять входов, боссы, ключи мира, легенда" width="100%"></p>
+</details>
+
+<p align="center"><img src="docs/map-phone.png" alt="Та же страница на трёх экранах телефона: весь мир, путь к Королеве, список входов" width="90%"><br><sub>На телефоне, светлая и тёмная тема: как в системе</sub></p>
+
 <a id="ru-demo"></a>
 ## 👀 Посмотреть демо
 
@@ -189,6 +214,8 @@ python3 -m http.server 8000
 
 Сервера ещё нет? Вот готовый: [lgsm-valheim-dedicated-playfab-crossplay-vanila](https://github.com/play4cake/lgsm-valheim-dedicated-playfab-crossplay-vanila).
 
+<p align="center"><img src="docs/how-it-works.png" alt="Как работает: файл мира и манифест, vh-export.py, data.json, страница; файлы chunk не открываются" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
+
 <a id="ru-export"></a>
 ## 🚀 1. Выгрузить свой мир
 
@@ -204,6 +231,8 @@ python3 tools/vh-export.py ~/.config/unity3d/IronGate/Valheim/worlds_local/MyWor
 ```text
 world file _main.0123.db2: day ~64.3, 9276 locations of 93 types, 7616 explored zones (9.9 % of the map), 8 world keys
 ```
+
+<p align="center"><img src="docs/terminal-export.svg" alt="Анимированный терминал: выгрузка мира, локальный веб-сервер, две понятные ошибки" width="95%"><br><sub>Выгрузка и две ошибки (данные вымышленные). Статичный кадр: <a href="docs/terminal-export.png">terminal-export.png</a></sub></p>
 
 Имени мира в `data.json` нет. Добавьте `--name "Мой мир"`, если хотите видеть его на странице.
 
