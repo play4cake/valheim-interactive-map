@@ -120,7 +120,7 @@ footer a{color:inherit}
 const $ = id => document.getElementById(id);
 const cv = $('map'), ctx = cv.getContext('2d'), box = cv.parentElement;
 
-// ---------- texts ----------
+// ---------- texts · тексты ----------
 const TX = {
   en: {
     title: 'Valheim world map', open: 'Open data.json', other: 'RU',
@@ -198,7 +198,7 @@ const qp = new URLSearchParams(location.search);
 let lang = qp.get('lang') === 'ru' || qp.get('lang') === 'en' ? qp.get('lang') : (/^ru\b/i.test(navigator.language || '') ? 'ru' : 'en');
 let t = TX[lang];
 
-// ---------- state ----------
+// ---------- state · состояние ----------
 let D = null, T = {}, fog = null, W = 0, H = 0, dpr = 1;
 const view = {x: 0, z: 0, s: 0.03};
 let marks = [], qs = [], start = null, anchor = null, qNear = null, pick = null, explored = 0, nLoc = 0;
@@ -229,7 +229,8 @@ function load(j) {
   nLoc = D.types.reduce((a, x) => a + Math.floor(x.p.length / 3), 0);
   start = pts('StartTemple')[0] || {x: 0, z: 0, v: 1, n: 'StartTemple'};
   qs = pts(QN);
-  // fog: bitmap of zones that were loaded -> image where the explored part is transparent
+  // EN: fog: bitmap of zones that were loaded -> image where the explored part is transparent
+  // RU: туман: битовая карта загруженных зон -> картинка, где разведанная часть прозрачная
   const R = D.zoneR, n = 2 * R;
   const c = document.createElement('canvas'); c.width = n; c.height = n;
   const g = c.getContext('2d'), img = g.createImageData(n, n);
@@ -259,7 +260,7 @@ function setAnchor(m) {
   texts(); draw();
 }
 
-// ---------- texts on the page ----------
+// ---------- texts on the page · тексты на странице ----------
 function texts() {
   document.documentElement.lang = lang;
   document.title = t.title;
@@ -281,7 +282,8 @@ function texts() {
   if (!D) return;
   const pct = num(explored * 64 * 64 / (Math.PI * 1e8) * 100, 1) + ' %';
   $('sub').textContent = t.sub(typeof D.world === 'string' ? D.world.slice(0, 80) : '', num(+D.day || 0, 0), num(nLoc, 0), pct);
-  // anchor chips: start, every Smouldering Tomb, and a custom point
+  // EN: anchor chips: start, every Smouldering Tomb, and a custom point
+  // RU: кнопки точек отсчёта: старт, каждая тлеющая гробница и своя точка
   const opts = [marks[0], ...marks.filter(m => m.k === 'tomb')];
   if (anchor.custom) opts.push(anchor);
   let ti = 0;
@@ -312,7 +314,7 @@ function texts() {
   document.documentElement.dataset.queens = String(qs.length);
 }
 
-// ---------- drawing ----------
+// ---------- drawing · рисование ----------
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   W = box.clientWidth; H = box.clientHeight;
@@ -381,14 +383,16 @@ function draw() {
   const [cx, cy] = scr(0, 0);
   ctx.fillStyle = '#e9e1c9'; ctx.beginPath(); ctx.arc(cx, cy, 10500 * view.s, 0, 7); ctx.fill();
   if (!D) return;
-  // grid every 1, 2 or 5 km
+  // EN: grid every 1, 2 or 5 km
+  // RU: сетка через 1, 2 или 5 км
   const step = view.s * 1000 > 45 ? 1000 : view.s * 2000 > 45 ? 2000 : 5000;
   ctx.strokeStyle = 'rgba(19,32,31,.08)'; ctx.lineWidth = 1; ctx.beginPath();
   const a = wld(0, H), b = wld(W, 0);
   for (let x = Math.ceil(a.x / step) * step; x <= b.x; x += step) { const [sx] = scr(x, 0); ctx.moveTo(sx, 0); ctx.lineTo(sx, H); }
   for (let z = Math.ceil(a.z / step) * step; z <= b.z; z += step) { const [, sy] = scr(0, z); ctx.moveTo(0, sy); ctx.lineTo(W, sy); }
   ctx.stroke();
-  // places of the world, coloured by biome
+  // EN: places of the world, coloured by biome
+  // RU: места мира, цвет по биому
   const r = Math.max(1.4, Math.min(5, view.s * 45));
   for (const ty of D.types) {
     ctx.fillStyle = BC[ty.b] || BC.other;
@@ -401,19 +405,22 @@ function draw() {
     }
   }
   ctx.globalAlpha = 1;
-  // fog over unexplored zones
+  // EN: fog over unexplored zones
+  // RU: туман над неразведанными зонами
   const R = D.zoneR, [fx, fy] = scr(-R * 64 - 32, (R - 1) * 64 + 32);
   ctx.imageSmoothingEnabled = true;
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 10500 * view.s, 0, 7); ctx.clip();
   ctx.drawImage(fog, fx, fy, 2 * R * 64 * view.s, 2 * R * 64 * view.s); ctx.restore();
-  // line from the chosen point to the nearest Queen entrance
+  // EN: line from the chosen point to the nearest Queen entrance
+  // RU: линия от выбранной точки до ближайшего входа к Королеве
   if (qNear && dist(anchor, qNear) > 1) {
     const [ax, ay] = scr(anchor.x, anchor.z), [bx, by] = scr(qNear.x, qNear.z);
     ctx.save(); ctx.strokeStyle = '#c62f22'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
     if (Math.hypot(bx - ax, by - ay) > 140) { ctx.textAlign = 'center'; text(km(dist(anchor, qNear)) + ' · ' + dir(brg(anchor, qNear)), (ax + bx) / 2, (ay + by) / 2 - 8, true, '#a0241a'); ctx.textAlign = 'left'; }
   }
-  // markers and labels without overlaps
+  // EN: markers and labels without overlaps
+  // RU: метки и подписи без наложений
   const lim = view.s > .14 ? 4 : view.s > .055 ? 3 : view.s > .03 ? 2 : 1;
   const all = anchor && anchor.custom ? [...marks, {...anchor, k: 'pin', pri: 1}] : marks;
   const vis = all.filter(m => m.pri <= Math.max(lim, 3) || m.k === 'mine').map(m => ({m, sc: scr(m.x, m.z)}))
@@ -431,14 +438,15 @@ function draw() {
     used.push(rc);
     text(s, x, y, hot(o.m), o.m === qNear ? '#a0241a' : '#13201f');
   }
-  // north and scale
+  // EN: north and scale
+  // RU: север и масштаб
   text(t.north, 14, 24, true);
   const nice = [100, 200, 500, 1000, 2000, 5000].find(v => v * view.s > 70) || 5000;
   ctx.fillStyle = '#13201f'; ctx.fillRect(14, H - 22, nice * view.s, 4);
   text(nice >= 1000 ? nice / 1000 + ' ' + t.km : nice + ' ' + t.m, 14, H - 30, true);
 }
 
-// ---------- tap: coordinates and distance ----------
+// ---------- tap: coordinates and distance · нажатие: координаты и расстояние ----------
 function readout() {
   if (!pick) { $('read').textContent = t.hint; return; }
   const p = pick, nm = p.custom ? '' : '<b>' + esc(nameOf(p)) + '</b> · ';
@@ -455,7 +463,7 @@ function tap(sx, sy) {
   readout();
 }
 
-// ---------- pan, wheel, two fingers ----------
+// ---------- pan, wheel, two fingers · сдвиг, колесо, два пальца ----------
 const ptr = new Map();
 let moved = 0;
 function zoomAt(sx, sy, f) {
@@ -487,7 +495,7 @@ $('zout').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.6));
 for (const id of ['v-world', 'v-start', 'v-queen']) $(id).addEventListener('click', () => preset(id));
 $('lang').addEventListener('click', () => { lang = lang === 'en' ? 'ru' : 'en'; t = TX[lang]; texts(); readout(); draw(); });
 
-// ---------- data ----------
+// ---------- data · данные ----------
 function show(j) {
   load(j);
   setAnchor(anchor);
@@ -505,7 +513,8 @@ $('file').addEventListener('change', e => {
 });
 new ResizeObserver(resize).observe(box);
 texts();
-// ?data=other-world.json loads another file next to the page (only plain file names)
+// EN: ?data=other-world.json loads another file next to the page (only plain file names)
+// RU: ?data=other-world.json загружает другой файл рядом со страницей (только простые имена файлов)
 const src = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.json$/.test(qp.get('data') || '') ? qp.get('data') : 'data.json';
 fetch(src, {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(show).catch(e => fail(e && e.message === 'bad' ? t.badFile : t.loadErr));

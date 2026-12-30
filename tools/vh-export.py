@@ -1,25 +1,46 @@
 #!/usr/bin/env python3
-"""Export a Valheim world save into data.json for the interactive map (read-only).
+"""EN: Export a Valheim world save into data.json for the interactive map (read-only).
 
-The world is read, never written. Only the main world file (_main.*.db2) is opened: it holds
-the list of explored zones, the world keys and every location (boss altars, dungeons, villages).
-The *.chunk files with buildings, items and player data are not read, so no player names or
-Steam IDs can end up in the output.
+   The world is read, never written. Only the main world file (_main.*.db2) is opened: it holds
+   the list of explored zones, the world keys and every location (boss altars, dungeons, villages).
+   The *.chunk files with buildings, items and player data are not read, so no player names or
+   Steam IDs can end up in the output.
 
-Location names are stored in the save as 32-bit hashes. To turn them back into names, the script
-hashes every name from the server's SoftRef manifest, the same way the game does.
+   Location names are stored in the save as 32-bit hashes. To turn them back into names, the script
+   hashes every name from the server's SoftRef manifest, the same way the game does.
 
-Usage:
-  python3 tools/vh-export.py WORLD --manifest MANIFEST -o data.json
-  python3 tools/vh-export.py WORLD --server-dir SERVER_DIR -o data.json
+   Usage:
+     python3 tools/vh-export.py WORLD --manifest MANIFEST -o data.json
+     python3 tools/vh-export.py WORLD --server-dir SERVER_DIR -o data.json
 
-  WORLD       folder of the world (worlds_local/<world name>/) or its _main.*.db2 file
-  MANIFEST    <server>/valheim_server_Data/StreamingAssets/SoftRef/manifest
-  SERVER_DIR  the dedicated server folder (the one with valheim_server.x86_64)
+     WORLD       folder of the world (worlds_local/<world name>/) or its _main.*.db2 file
+     MANIFEST    <server>/valheim_server_Data/StreamingAssets/SoftRef/manifest
+     SERVER_DIR  the dedicated server folder (the one with valheim_server.x86_64)
 
-Supported: the chunked world format of current Valheim versions (a folder with _main.*.db2 and *.chunk
-files; tested with world version 42).
-The old single-file format (<world>.db + <world>.fwl) is not supported.
+   Supported: the chunked world format of current Valheim versions (a folder with _main.*.db2 and *.chunk
+   files; tested with world version 42).
+   The old single-file format (<world>.db + <world>.fwl) is not supported.
+RU: Выгружает сохранение мира Valheim в data.json для интерактивной карты (только чтение).
+
+   Мир читается, но никогда не записывается. Открывается только главный файл мира (_main.*.db2): в нём
+   список разведанных зон, ключи мира и все локации (алтари боссов, подземелья, деревни).
+   Файлы *.chunk с постройками, предметами и данными игроков не читаются, поэтому имена игроков и
+   Steam ID не могут попасть в результат.
+
+   Имена локаций хранятся в сохранении как 32-битные хэши. Чтобы получить имена обратно, скрипт
+   хэширует каждое имя из манифеста SoftRef сервера тем же способом, что и игра.
+
+   Запуск:
+     python3 tools/vh-export.py WORLD --manifest MANIFEST -o data.json
+     python3 tools/vh-export.py WORLD --server-dir SERVER_DIR -o data.json
+
+     WORLD       папка мира (worlds_local/<имя мира>/) или его файл _main.*.db2
+     MANIFEST    <сервер>/valheim_server_Data/StreamingAssets/SoftRef/manifest
+     SERVER_DIR  папка выделенного сервера (та, где valheim_server.x86_64)
+
+   Поддерживается: формат мира из чанков в текущих версиях Valheim (папка с файлами _main.*.db2 и *.chunk;
+   проверено с версией мира 42).
+   Старый формат из одного файла (<world>.db + <world>.fwl) не поддерживается.
 """
 import argparse
 import base64
@@ -32,17 +53,23 @@ import struct
 import sys
 
 FORMAT_VERSION = 1
-ZONE_SIZE = 64          # metres per zone
-ZONE_R = 165            # bitmap covers zones -165..164 on both axes (+-10560 m), the whole world
-DAY_SECONDS = 1800      # one in-game day
+ZONE_SIZE = 64          # metres per zone · метров на зону
+# EN: bitmap covers zones -165..164 on both axes (+-10560 m), the whole world
+# RU: битовая карта: зоны -165..164 по обеим осям (+-10560 м), весь мир
+ZONE_R = 165
+DAY_SECONDS = 1800      # one in-game day · один игровой день
 
 
 class ExportError(Exception):
-    """A problem the user can fix: wrong path, unsupported format, broken file."""
+    """EN: A problem the user can fix: wrong path, unsupported format, broken file.
+    RU: Ошибка, которую может исправить пользователь: неверный путь, неподдерживаемый формат, испорченный файл.
+    """
 
 
 def stable_hash(s):
-    """Valheim's string.GetStableHashCode() as a signed 32-bit int."""
+    """EN: Valheim's string.GetStableHashCode() as a signed 32-bit int.
+    RU: string.GetStableHashCode() из Valheim как 32-битное число со знаком.
+    """
     def i32(v):
         v &= 0xFFFFFFFF
         return v - (1 << 32) if v >= (1 << 31) else v
@@ -58,7 +85,9 @@ def stable_hash(s):
 
 
 def find_world_file(path):
-    """Return the newest _main.*.db2 for a world folder (or the file itself)."""
+    """EN: Return the newest _main.*.db2 for a world folder (or the file itself).
+    RU: Возвращает самый новый _main.*.db2 из папки мира (или сам файл).
+    """
     if os.path.isfile(path):
         if not re.fullmatch(r"_main\..*\.db2", os.path.basename(path)):
             if path.endswith((".db", ".fwl")):
@@ -78,7 +107,9 @@ def find_world_file(path):
 
 
 def load_names(manifest_path):
-    """Map hash -> location name, from the strings in the SoftRef manifest."""
+    """EN: Map hash -> location name, from the strings in the SoftRef manifest.
+    RU: Соответствие хэш -> имя локации по строкам из манифеста SoftRef.
+    """
     try:
         with open(manifest_path, "rb") as f:
             raw = f.read()
@@ -86,7 +117,7 @@ def load_names(manifest_path):
         raise ExportError("cannot read the manifest %s: %s" % (manifest_path, e.strerror))
     names = {}
     for m in re.finditer(rb"[A-Za-z0-9_\-\.]{3,120}", raw):
-        s = m.group().decode("ascii").split(".")[0]      # names look like Name.prefab
+        s = m.group().decode("ascii").split(".")[0]      # names look like Name.prefab · имена выглядят как Name.prefab
         if s:
             names.setdefault(stable_hash(s), s)
     if len(names) < 100:
@@ -95,7 +126,9 @@ def load_names(manifest_path):
 
 
 def read_7bit_string(data, p):
-    """C# BinaryWriter string: 7-bit encoded length, then UTF-8 bytes."""
+    """EN: C# BinaryWriter string: 7-bit encoded length, then UTF-8 bytes.
+    RU: Строка C# BinaryWriter: длина по 7 бит, затем байты UTF-8.
+    """
     n = shift = 0
     while True:
         b = data[p]
@@ -110,7 +143,9 @@ def read_7bit_string(data, p):
 
 
 def parse_world(raw):
-    """Parse _main.*.db2 bytes. Returns (nettime, zones[(x, z)], keys[str], locations[(hash, x, z, placed)])."""
+    """EN: Parse _main.*.db2 bytes. Returns (nettime, zones[(x, z)], keys[str], locations[(hash, x, z, placed)]).
+    RU: Разбирает байты _main.*.db2. Возвращает (nettime, zones[(x, z)], keys[str], locations[(hash, x, z, placed)]).
+    """
     if len(raw) < 18:
         raise ExportError("the world file is too short")
     try:
@@ -126,14 +161,16 @@ def parse_world(raw):
     except (OSError, EOFError) as e:
         raise ExportError("cannot unpack the world file: %s" % e)
     try:
-        # 1. zones that were ever loaded: int count + int16 pairs (x, z)
+        # EN: 1. zones that were ever loaded: int count + int16 pairs (x, z)
+        # RU: 1. зоны, которые когда-либо загружались: число int + пары int16 (x, z)
         n = struct.unpack_from("<i", data, 0)[0]
         if n < 0 or 4 + n * 4 > len(data):
             raise ExportError("unexpected zone list in the world file")
         h16 = struct.unpack_from("<%dh" % (n * 2), data, 4)
         zones = list(zip(h16[0::2], h16[1::2]))
-        p = 4 + n * 4 + 4                       # + one int (version of the next block)
-        # 2. world keys
+        p = 4 + n * 4 + 4   # + one int (version of the next block) · + одно int (версия следующего блока)
+        # EN: 2. world keys
+        # RU: 2. ключи мира
         kc = struct.unpack_from("<i", data, p)[0]
         p += 4
         if kc < 0 or kc > 10000:
@@ -142,7 +179,8 @@ def parse_world(raw):
         for _ in range(kc):
             s, p = read_7bit_string(data, p)
             keys.append(s)
-        # 3. locations: bool generated, int count, 17-byte records (hash, x, y, z, placed)
+        # EN: 3. locations: bool generated, int count, 17-byte records (hash, x, y, z, placed)
+        # RU: 3. локации: bool generated, число int, записи по 17 байт (hash, x, y, z, placed)
         p += 1
         lc = struct.unpack_from("<i", data, p)[0]
         p += 4
@@ -158,7 +196,8 @@ def parse_world(raw):
     return nettime, zones, keys, locs
 
 
-# Biome of a location, by its name (colours of the dots on the map). Unknown names are "other".
+# EN: Biome of a location, by its name (colours of the dots on the map). Unknown names are "other".
+# RU: Биом локации по её имени (цвета точек на карте). Неизвестные имена попадают в "other".
 BIOME_RULES = [
     ("ashlands", r"^(Charred|Fader|Morgen|LeviathanLava|FortressRuins|VoltureNest|PlaceofMystery|AshlandRuins"
                  r"|SulfurArch|Runestone_Ashlands)"),
@@ -183,11 +222,15 @@ def biome(name):
 
 
 def build(nettime, zones, keys, locs, names, world_name=None):
-    """Turn parsed save data into the data.json structure."""
+    """EN: Turn parsed save data into the data.json structure.
+    RU: Превращает разобранные данные сохранения в структуру data.json.
+    """
     size = 2 * ZONE_R
     bits = bytearray((size * size + 7) // 8)
     for zx, zz in zones:
-        if -ZONE_R <= zx < ZONE_R and -ZONE_R <= zz < ZONE_R:      # other values are service entries
+        # EN: other values are service entries
+        # RU: другие значения - служебные записи
+        if -ZONE_R <= zx < ZONE_R and -ZONE_R <= zz < ZONE_R:
             k = (zz + ZONE_R) * size + (zx + ZONE_R)
             bits[k >> 3] |= 1 << (k & 7)
     by = {}

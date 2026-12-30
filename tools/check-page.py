@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Static checks of index.html: the script parses (node --check), and the page loads nothing from
-other sites. Usage: python3 tools/check-page.py [index.html]   (node is needed for the syntax check)
+"""EN: Static checks of index.html: the script parses (node --check), and the page loads nothing from
+   other sites. Usage: python3 tools/check-page.py [index.html]   (node is needed for the syntax check)
+RU: Статические проверки index.html: скрипт разбирается (node --check), и страница ничего не загружает
+   с других сайтов. Запуск: python3 tools/check-page.py [index.html]   (для проверки синтаксиса нужен node)
 """
 import os
 import re

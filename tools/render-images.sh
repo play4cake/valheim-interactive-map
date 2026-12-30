@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
-# Renders docs/*.svg to PNG and takes the screenshots docs/map-en.png and docs/map-ru.png of the demo
-# with headless Chrome (no network, local fonts only). Also docs/map-queen-*.png, docs/map-details-*.png and
-# docs/map-phone.png: the same page after a few clicks. Animated SVGs (docs/terminal-export.svg) are rendered
-# with prefers-reduced-motion: the PNG shows the last frame. docs/badges/*.svg are used as SVG.
-# Usage: tools/render-images.sh   (needs python3 and google-chrome or chromium)
+# EN: Renders docs/*.svg to PNG and takes the screenshots docs/map-en.png and docs/map-ru.png of the demo
+#   with headless Chrome (no network, local fonts only). Also docs/map-queen-*.png, docs/map-details-*.png and
+#   docs/map-phone.png: the same page after a few clicks. Animated SVGs (docs/terminal-export.svg) are rendered
+#   with prefers-reduced-motion: the PNG shows the last frame. docs/badges/*.svg are used as SVG.
+#   Usage: tools/render-images.sh   (needs python3 and google-chrome or chromium)
+# RU: Рисует PNG из docs/*.svg и делает снимки экрана docs/map-en.png и docs/map-ru.png для демо
+#   в Chrome без окна (без сети, только местные шрифты). А также docs/map-queen-*.png, docs/map-details-*.png и
+#   docs/map-phone.png: та же страница после нескольких нажатий. Анимированные SVG (docs/terminal-export.svg) рисуются
+#   с prefers-reduced-motion: в PNG попадает последний кадр. docs/badges/*.svg используются как SVG.
+#   Запуск: tools/render-images.sh   (нужны python3 и google-chrome или chromium)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
-# Basic password store (no unlock prompts), no first-run dialogs, no scrollbars.
+# EN: Basic password store (no unlock prompts), no first-run dialogs, no scrollbars.
+# RU: Простое хранилище паролей (без запросов на разблокировку), без окон первого запуска и полос прокрутки.
 FLAGS=(--headless=new --disable-gpu --no-first-run --password-store=basic --use-mock-keychain --hide-scrollbars --force-prefers-reduced-motion)
 [ -n "${CI:-}" ] && FLAGS+=(--no-sandbox)
 tmp="$(mktemp -d)"
@@ -34,8 +40,10 @@ for lang in en ru; do
   echo "docs/map-$lang.png 1600x1250"
 done
 
-# A temporary copy of the page that clicks the buttons from ?do=SELECTOR|SELECTOR after the map is drawn,
-# and a page with three "phones" (the same page in frames, light and dark). Nothing of this gets into the repo.
+# EN: A temporary copy of the page that clicks the buttons from ?do=SELECTOR|SELECTOR after the map is drawn,
+#   and a page with three "phones" (the same page in frames, light and dark). Nothing of this gets into the repo.
+# RU: Временная копия страницы, которая нажимает кнопки из ?do=SELECTOR|SELECTOR после отрисовки карты,
+#   и страница с тремя «телефонами» (та же страница во фреймах, светлая и тёмная). В репозиторий это не попадает.
 mkdir "$tmp/www"
 cp data.json "$tmp/www/"
 python3 - "$tmp/www" <<'PAGES'
@@ -55,7 +63,8 @@ html = ("<!DOCTYPE html><style>body{margin:0;background:linear-gradient(135deg,#
 for scheme, q in frames:
     html += '<iframe style="color-scheme:%s" src="shot.html?%s"></iframe>' % (scheme, q)
 open(sys.argv[1] + "/phones.html", "w", encoding="utf-8").write(html)
-# the lower half of the page: a frame can be scrolled before the screenshot, the main window can't
+# EN: the lower half of the page: a frame can be scrolled before the screenshot, the main window can't
+# RU: нижняя половина страницы: фрейм можно прокрутить перед снимком, а главное окно нельзя
 for lang in ("en", "ru"):
     open("%s/details-%s.html" % (sys.argv[1], lang), "w", encoding="utf-8").write(
         "<!DOCTYPE html><style>body{margin:0;overflow:hidden;background:#0e1d1f}iframe{display:block;width:100vw;height:100vh;border:0;color-scheme:dark}</style>"
@@ -65,7 +74,7 @@ port2=$((port + 1))
 python3 -m http.server "$port2" --bind 127.0.0.1 --directory "$tmp/www" >/dev/null 2>&1 &
 srv2=$!
 for _ in $(seq 50); do curl -fs "http://127.0.0.1:$port2/shot.html" >/dev/null 2>&1 && break; sleep 0.1; done
-shot() {  # NAME WIDTH HEIGHT PAGE
+shot() {  # arguments: NAME WIDTH HEIGHT PAGE · аргументы: ИМЯ ШИРИНА ВЫСОТА СТРАНИЦА
   timeout 60 "$CHROME" "${FLAGS[@]}" --force-device-scale-factor=1 --user-data-dir="$tmp/profile" \
     --virtual-time-budget=8000 --screenshot="$PWD/docs/$1.png" --window-size="$2,$3" \
     "http://127.0.0.1:$port2/$4" >/dev/null 2>&1
