@@ -1,4 +1,6 @@
-"""tools/make-demo.py and the demo data.json made by it."""
+"""EN: tools/make-demo.py and the demo data.json made by it.
+RU: tools/make-demo.py и сделанный им демо-файл data.json.
+"""
 import json
 import math
 import os
@@ -42,7 +44,8 @@ class Demo(unittest.TestCase):
         self.assertEqual(points(self.d, "StartTemple"), [(12, -8, 1)])
         self.assertEqual(len(points(self.d, "Mistlands_DvergrBossEntrance1")), 5)
         self.assertEqual(len(points(self.d, "Hildir_crypt")), 3)
-        # one entrance and one tomb were "visited", most were not
+        # EN: one entrance and one tomb were "visited", most were not
+        # RU: один вход и одна гробница «посещены», остальные в основном нет
         self.assertEqual(sum(p[2] for p in points(self.d, "Mistlands_DvergrBossEntrance1")), 1)
         self.assertGreaterEqual(sum(p[2] for p in points(self.d, "Hildir_crypt")), 1)
 
@@ -53,12 +56,13 @@ class Demo(unittest.TestCase):
 
     def test_far_biomes(self):
         for x, z, _ in points(self.d, "FaderLocation") + points(self.d, "VoltureNest"):
-            self.assertGreater(math.hypot(x, z - 4000), 12000)       # Ashlands: far south
+            self.assertGreater(math.hypot(x, z - 4000), 12000)       # Ashlands: far south · Пепельные земли: дальний юг
         for x, z, _ in points(self.d, "NorthVillage"):
-            self.assertGreater(math.hypot(x, z + 4000), 12000)       # Deep North: far north
+            self.assertGreater(math.hypot(x, z + 4000), 12000)       # Deep North: far north · Глубокий Север: дальний север
 
     def test_biome_names_match_the_exporter(self):
-        # the demo uses the same biome as vh-export.py would give for real names
+        # EN: the demo uses the same biome as vh-export.py would give for real names
+        # RU: в демо тот же биом, который vh-export.py дал бы для настоящих имён
         for t in self.d["types"]:
             with self.subTest(t["n"]):
                 self.assertEqual(vh.biome(t["n"]), t["b"])

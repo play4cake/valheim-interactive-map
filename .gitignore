@@ -1,18 +1,19 @@
-# editors / OS
+# editors / OS · редакторы / система
 .vscode/
 .idea/
 Thumbs.db
 .DS_Store
-# python
+# python · питон
 __pycache__/
 *.pyc
-# leftovers
+# leftovers · остатки
 *.bak
 *.old
 *.save
 *~
 *.sw?
 *.tmp
-# your own world data: export it next to the page on your server, not into the repo
+# EN: your own world data: export it next to the page on your server, not into the repo
+# RU: ваши данные мира: выгружайте их рядом со страницей на своём сервере, а не в репозиторий
 my-*.json
 world-*.json

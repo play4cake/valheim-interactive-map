@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""Make data.json for an invented demo world (no real save is used).
+"""EN: Make data.json for an invented demo world (no real save is used).
 
-Biomes come from smooth noise plus the known layout of a Valheim world: meadows around the
-start, harder biomes farther out, the Ashlands in the far south and the Deep North in the far
-north. Location types and their numbers are close to a real world. The players "explored" the
-start area and walked to a few bosses, one Smouldering Tomb and one entrance to the Queen.
+   Biomes come from smooth noise plus the known layout of a Valheim world: meadows around the
+   start, harder biomes farther out, the Ashlands in the far south and the Deep North in the far
+   north. Location types and their numbers are close to a real world. The players "explored" the
+   start area and walked to a few bosses, one Smouldering Tomb and one entrance to the Queen.
 
-The output depends only on --seed, so CI can check that data.json was made by this script:
-  python3 tools/make-demo.py > data.json
-  python3 tools/make-demo.py --check data.json
+   The output depends only on --seed, so CI can check that data.json was made by this script:
+     python3 tools/make-demo.py > data.json
+     python3 tools/make-demo.py --check data.json
+RU: Делает data.json для придуманного демо-мира (настоящее сохранение не используется).
+
+   Биомы берутся из плавного шума и известного устройства мира Valheim: луга вокруг
+   старта, дальше биомы сложнее, Пепельные земли на дальнем юге и Глубокий Север на дальнем
+   севере. Типы локаций и их количество близки к настоящему миру. Игроки «разведали»
+   область старта и дошли до нескольких боссов, одной тлеющей гробницы и одного входа к Королеве.
+
+   Результат зависит только от --seed, поэтому CI может проверить, что data.json сделан этим скриптом:
+     python3 tools/make-demo.py > data.json
+     python3 tools/make-demo.py --check data.json
 """
 import argparse
 import base64
@@ -20,7 +30,8 @@ WORLD_R = 10000
 ZONE = 64
 ZONE_R = 165
 
-# (name, biome on the map, where it is placed, how many). Numbers are rounded from a real world.
+# EN: (name, biome on the map, where it is placed, how many). Numbers are rounded from a real world.
+# RU: (имя, биом на карте, где размещается, сколько). Числа округлены от настоящего мира.
 TYPES = [
     ("StartTemple", "meadows", "start", 1),
     ("Eikthyrnir", "meadows", "meadows", 3), ("GDKing", "forest", "forest", 4), ("Bonemass", "swamp", "swamp", 5),
@@ -30,44 +41,44 @@ TYPES = [
     ("Hildir_cave", "mountain", "mountain", 3), ("Hildir_plainsfortress", "plains", "plains", 3),
     ("Vendor_BlackForest", "forest", "forest", 1), ("BogWitch_Camp", "swamp", "swamp", 1),
     ("Mistlands_DvergrTownEntrance1", "mist", "mist", 120), ("Mistlands_DvergrTownEntrance2", "mist", "mist", 120),
-    # meadows
+    # meadows · луга
     ("Dolmen01", "meadows", "meadows", 100), ("Dolmen02", "meadows", "meadows", 100), ("Dolmen03", "meadows", "meadows", 50),
     ("Runestone_Meadows", "meadows", "meadows", 100), ("Runestone_Boars", "meadows", "meadows", 50),
     ("ShipSetting01", "meadows", "meadows", 100), ("ShipSetting02", "meadows", "meadows", 100),
     ("WoodHouse1", "meadows", "meadows", 120), ("WoodHouse2", "meadows", "meadows", 120),
     ("WoodVillage1", "meadows", "meadows", 15), ("WoodFarm1", "meadows", "meadows", 10),
-    # black forest
+    # black forest · Чёрный лес
     ("Crypt2", "forest", "forest", 200), ("Crypt3", "forest", "forest", 200), ("Crypt4", "forest", "forest", 166),
     ("TrollCave02", "forest", "forest", 200), ("Greydwarf_camp1", "forest", "forest", 300),
     ("StoneHouse3", "forest", "forest", 200), ("StoneHouse4", "forest", "forest", 200),
     ("StoneTower1", "forest", "forest", 50), ("StoneTower3", "forest", "forest", 50), ("BearCave", "forest", "forest", 50),
     ("Runestone_BlackForest", "forest", "forest", 50), ("Runestone_Greydwarfs", "forest", "forest", 25),
-    # swamp
+    # swamp · болото
     ("SunkenCrypt4", "swamp", "swamp", 175), ("InfestedTree01", "swamp", "swamp", 700), ("Grave1", "swamp", "swamp", 180),
     ("SwampHut1", "swamp", "swamp", 50), ("SwampHut2", "swamp", "swamp", 50), ("SwampHut3", "swamp", "swamp", 50),
     ("SwampRuin1", "swamp", "swamp", 20), ("FireHole", "swamp", "swamp", 32), ("Runestone_Swamps", "swamp", "swamp", 100),
     ("Runestone_Draugr", "swamp", "swamp", 50),
-    # mountains
+    # mountains · горы
     ("DrakeNest01", "mountain", "mountain", 200), ("MountainCave02", "mountain", "mountain", 118),
     ("MountainGrave01", "mountain", "mountain", 100), ("AbandonedLogCabin04", "mountain", "mountain", 50),
     ("DrakeLorestone", "mountain", "mountain", 50), ("Runestone_Mountains", "mountain", "mountain", 64),
-    # plains
+    # plains · равнины
     ("GoblinCamp2", "plains", "plains", 200), ("TarPit1", "plains", "plains", 85), ("TarPit3", "plains", "plains", 91),
     ("StoneHenge5", "plains", "plains", 20), ("StoneHenge6", "plains", "plains", 20), ("Runestone_Plains", "plains", "plains", 100),
-    # mistlands
+    # mistlands · Туманные земли
     ("Mistlands_RoadPost1", "mist", "mist", 500), ("Mistlands_Giant1", "mist", "mist", 250),
     ("Mistlands_Statue1", "mist", "mist", 200), ("Mistlands_Statue2", "mist", "mist", 200),
     ("Mistlands_RockSpire1", "mist", "mist", 200), ("Mistlands_Harbour1", "mist", "mist", 100),
     ("Mistlands_Viaduct1", "mist", "mist", 100), ("Mistlands_GuardTower1_new", "mist", "mist", 75),
     ("Mistlands_Excavation1", "mist", "mist", 40), ("Runestone_Mistlands", "mist", "mist", 50),
-    # ashlands and deep north
+    # ashlands and deep north · Пепельные земли и Глубокий Север
     ("CharredStone_Spawner", "ashlands", "ashlands", 300), ("VoltureNest", "ashlands", "ashlands", 350),
     ("CharredRuins1", "ashlands", "ashlands", 75), ("FortressRuins", "ashlands", "ashlands", 100),
     ("SulfurArch", "ashlands", "ashlands", 100), ("AshlandRuins", "ashlands", "ashlands", 100),
     ("CharredFortress", "ashlands", "ashlands", 17), ("Runestone_Ashlands", "ashlands", "ashlands", 70),
     ("ShipWreck01_DN", "north", "north", 170), ("NorthVillage", "north", "north", 53), ("FrozenShip01_DN", "north", "north", 50),
     ("IcePond1", "north", "north", 40), ("Runestone_DeepNorth", "north", "north", 70),
-    # everywhere
+    # everywhere · везде
     ("Ruin1", "other", "meadows forest", 200), ("Ruin2", "other", "meadows forest", 200),
     ("StoneTowerRuins03", "other", "forest plains", 80), ("StoneTowerRuins07", "other", "forest plains", 80),
     ("StoneCircle", "other", "meadows plains", 25), ("Waymarker01", "other", "forest mountain", 50),
@@ -78,7 +89,9 @@ KEYS = ["defeated_bonemass", "defeated_dragon", "defeated_eikthyr", "defeated_gd
 
 
 def h01(ix, iz, seed):
-    """Integer hash of a grid point -> [0, 1)."""
+    """EN: Integer hash of a grid point -> [0, 1).
+    RU: Целочисленный хэш точки сетки -> [0, 1).
+    """
     h = (ix * 374761393 + iz * 668265263 + seed * 2147483647) & 0xFFFFFFFF
     h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
     return ((h ^ (h >> 16)) & 0xFFFFFF) / float(0x1000000)
@@ -100,16 +113,20 @@ def fbm(x, z, seed):
 
 
 def world_biome(x, z, seed):
-    """Biome at a point, or None for the sea."""
+    """EN: Biome at a point, or None for the sea.
+    RU: Биом в точке или None для моря.
+    """
     d = math.hypot(x, z)
     if d > WORLD_R:
         return None
     land = fbm(x, z, seed) + max(0.0, 1 - d / 2200) * 0.45 - (d / WORLD_R) ** 3 * 0.15
     if land < 0.42:
         return "coast" if land > 0.40 else None
-    if math.hypot(x, z - 4000) > 12000:     # far south: the ring is centred 4 km to the north
+    # EN: far south: the ring is centred 4 km to the north
+    # RU: дальний юг: центр кольца на 4 км севернее
+    if math.hypot(x, z - 4000) > 12000:
         return "ashlands"
-    if math.hypot(x, z + 4000) > 12000:     # far north: centred 4 km to the south
+    if math.hypot(x, z + 4000) > 12000:     # far north: centred 4 km to the south · дальний север: центр на 4 км южнее
         return "north"
     if d < 1600:
         return "meadows"
@@ -128,7 +145,9 @@ def world_biome(x, z, seed):
 
 
 class Rand:
-    """Small LCG: same numbers on every Python version."""
+    """EN: Small LCG: same numbers on every Python version.
+    RU: Маленький LCG: одинаковые числа в любой версии Python.
+    """
     def __init__(self, seed):
         self.s = seed & 0xFFFFFFFFFFFF
 
@@ -138,7 +157,9 @@ class Rand:
 
 
 def place(rnd, where, seed, near=None, rmin=0, rmax=WORLD_R):
-    """Random point of the wanted biome(s), optionally at a distance from (0, 0) between rmin and rmax."""
+    """EN: Random point of the wanted biome(s), optionally at a distance from (0, 0) between rmin and rmax.
+    RU: Случайная точка нужного биома (или биомов), при желании на расстоянии от (0, 0) между rmin и rmax.
+    """
     want = set(where.split())
     for _ in range(200000):
         r = math.sqrt(rnd.random() * (rmax ** 2 - rmin ** 2) + rmin ** 2)
@@ -168,7 +189,8 @@ def make(seed):
                 lst.append(place(rnd, where, seed))
         pts[name] = lst
 
-    # explored zones: the start area and trips to some places
+    # EN: explored zones: the start area and trips to some places
+    # RU: разведанные зоны: область старта и походы к некоторым местам
     size = 2 * ZONE_R
     seen = bytearray(size * size)
 

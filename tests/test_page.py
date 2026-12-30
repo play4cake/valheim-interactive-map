@@ -1,4 +1,6 @@
-"""index.html: static rules (no other sites, CSP, one inline script) and the texts of both languages."""
+"""EN: index.html: static rules (no other sites, CSP, one inline script) and the texts of both languages.
+RU: index.html: статические правила (никаких других сайтов, CSP, один встроенный скрипт) и тексты обоих языков.
+"""
 import os
 import re
 import sys
@@ -34,7 +36,8 @@ class Page(unittest.TestCase):
 
     def test_no_raw_html_from_data(self):
         js = check.scripts(HTML)[0]
-        # every innerHTML gets text only through esc(); no eval-like calls
+        # EN: every innerHTML gets text only through esc(); no eval-like calls
+        # RU: каждый innerHTML получает текст только через esc(); вызовов вроде eval нет
         self.assertNotRegex(js, r"\beval\(|new Function\(|document\.write\(")
         self.assertIn("const esc = ", js)
 
@@ -46,7 +49,7 @@ class Page(unittest.TestCase):
         self.assertIsNotNone(ru)
 
         def keys(block):
-            code = re.sub(r"'(?:[^'\\]|\\.)*'", "''", block.group(1))     # drop the texts themselves
+            code = re.sub(r"'(?:[^'\\]|\\.)*'", "''", block.group(1))     # drop the texts themselves · убираем сами тексты
             return re.findall(r"([A-Za-z_]\w*)\s*:", code)
 
         self.assertGreater(len(keys(en)), 40)

@@ -1,4 +1,6 @@
-"""tools/vh-export.py: the hash of location names and the reader of a synthetic _main.*.db2."""
+"""EN: tools/vh-export.py: the hash of location names and the reader of a synthetic _main.*.db2.
+RU: tools/vh-export.py: хэш имён локаций и чтение искусственного _main.*.db2.
+"""
 import base64
 import gzip
 import io
@@ -20,7 +22,9 @@ NAMES = ["StartTemple", "Eikthyrnir", "Hildir_crypt", "Mistlands_DvergrBossEntra
 
 
 def string7(s):
-    """C# BinaryWriter string: 7-bit encoded length + UTF-8."""
+    """EN: C# BinaryWriter string: 7-bit encoded length + UTF-8.
+    RU: Строка C# BinaryWriter: длина по 7 бит + UTF-8.
+    """
     b = s.encode()
     n, out = len(b), bytearray()
     while True:
@@ -32,9 +36,9 @@ def string7(s):
 
 def make_payload(zones, keys, locs):
     body = struct.pack("<i", len(zones)) + b"".join(struct.pack("<hh", x, z) for x, z in zones)
-    body += struct.pack("<i", 1)                                    # version of the next block
+    body += struct.pack("<i", 1)                                    # version of the next block · версия следующего блока
     body += struct.pack("<i", len(keys)) + b"".join(string7(k) for k in keys)
-    body += b"\x01" + struct.pack("<i", len(locs))                  # generated + count
+    body += b"\x01" + struct.pack("<i", len(locs))                  # generated + count · признак generated + число
     body += b"".join(struct.pack("<ifffB", h, x, 30.0, z, p) for h, x, z, p in locs)
     return body
 
@@ -48,15 +52,16 @@ SAMPLE_LOCS = [
     (vh.stable_hash("StartTemple"), 12.4, -8.6, 1),
     (vh.stable_hash("Mistlands_DvergrBossEntrance1"), 3000.0, -6000.0, 0),
     (vh.stable_hash("Hildir_crypt"), -1500.0, 2500.0, 1),
-    (123456789, 5.0, 5.0, 0),                                       # a name not in the manifest
+    (123456789, 5.0, 5.0, 0),   # a name not in the manifest · имя, которого нет в манифесте
 ]
-SAMPLE_ZONES = [(0, 0), (-1, 0), (164, -165), (0x3d01, 7)]          # the last one is a service entry
+SAMPLE_ZONES = [(0, 0), (-1, 0), (164, -165), (0x3d01, 7)]   # the last one is a service entry · последняя запись служебная
 SAMPLE_KEYS = ["killedtroll", "defeated_eikthyr", "Some key with spaces"]
 
 
 class StableHash(unittest.TestCase):
     def test_known_names(self):
-        # Values the game uses (checked against the names in a real world save).
+        # EN: Values the game uses (checked against the names in a real world save).
+        # RU: Значения, которые использует игра (сверены с именами в настоящем сохранении мира).
         self.assertEqual(vh.stable_hash("StartTemple"), -1544986047)
         self.assertEqual(vh.stable_hash("Mistlands_DvergrBossEntrance1"), 1558543418)
         self.assertEqual(vh.stable_hash("Hildir_crypt"), 1138437209)
@@ -120,7 +125,7 @@ class FilesAndOutput(unittest.TestCase):
         os.makedirs(self.world)
         with open(os.path.join(self.world, "_main.0001.db2"), "wb") as f:
             f.write(make_db2(SAMPLE_ZONES, SAMPLE_KEYS, SAMPLE_LOCS))
-        with open(os.path.join(self.world, "0_0.chunk"), "wb") as f:    # must be ignored
+        with open(os.path.join(self.world, "0_0.chunk"), "wb") as f:    # must be ignored · должен пропускаться
             f.write(b"CHUNK-ONLY-PLAYER-ID PlayerName")
         self.manifest = os.path.join(self.dir, "manifest")
         with open(self.manifest, "w") as f:
@@ -155,7 +160,7 @@ class FilesAndOutput(unittest.TestCase):
             text = f.read()
         d = json.loads(text)
         self.assertEqual(schema_errors(d), [])
-        self.assertNotIn("world", d)                      # the world name is only added on request
+        self.assertNotIn("world", d)   # the world name is only added on request · имя мира добавляется только по запросу
         self.assertEqual(d["day"], 42.0)
         self.assertEqual(d["keys"], sorted(SAMPLE_KEYS))
         by = {t["n"]: t for t in d["types"]}
@@ -178,7 +183,7 @@ class FilesAndOutput(unittest.TestCase):
         bits = base64.b64decode(d["zones"])
         on = [k for k in range(size * size) if bits[k >> 3] >> (k & 7) & 1]
         want = sorted((zz + r) * size + (zx + r) for zx, zz in SAMPLE_ZONES[:3])
-        self.assertEqual(on, want)                        # the service entry is skipped
+        self.assertEqual(on, want)                        # the service entry is skipped · служебная запись пропущена
 
     def test_server_dir_and_db2_path(self):
         manifest_dir = os.path.join(self.dir, "srv", "valheim_server_Data", "StreamingAssets", "SoftRef")

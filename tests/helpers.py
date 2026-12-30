@@ -1,4 +1,6 @@
-"""Shared helpers for the tests: load the tools (their file names have dashes) and check data.json."""
+"""EN: Shared helpers for the tests: load the tools (their file names have dashes) and check data.json.
+RU: Общие помощники для тестов: загрузить инструменты (в именах их файлов есть дефисы) и проверить data.json.
+"""
 import base64
 import importlib.util
 import os
@@ -15,7 +17,9 @@ def load_tool(name):
 
 
 def schema_errors(d):
-    """Problems of a data.json structure (the same rules as valid() in index.html, plus a bit more)."""
+    """EN: Problems of a data.json structure (the same rules as valid() in index.html, plus a bit more).
+    RU: Ошибки в структуре data.json (те же правила, что в valid() в index.html, и немного больше).
+    """
     err = []
     if not isinstance(d, dict):
         return ["not an object"]
